@@ -25,7 +25,7 @@ public class VelocityTuner extends OpMode {
 
     @Override
     public void init() {
-        motor = hardwareMap.get(DcMotorEx.class, "shooter_motor");
+        motor = hardwareMap.get(DcMotorEx.class, "shooter_motor"); // Might need to be changed for pollen/nectar
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
         DoubleSupplier voltage = ()-> controlHub.getInputVoltage(VoltageUnit.VOLTS);
         velocityController = Controller.sum(
