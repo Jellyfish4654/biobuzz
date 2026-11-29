@@ -20,6 +20,7 @@ public class Roller {
     }
 
     private void ensurePower(double desired) {
+        desired = Math.max(-1, Math.min(desired, 1));
         if (cachedPower != desired) {
             cachedPower = desired;
             motor.setPower(cachedPower);
