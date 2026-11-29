@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.util;
 
 
+import android.util.Log;
+
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.jellyfishbbhs.jellytest.OnBotTest;
@@ -31,7 +33,9 @@ public class RunTests extends LinearOpMode {
     //Tests with the String testSetName set will be assigned to a test set.
     //If this isn't set, don't worry! They'll be apart of a "general" set
     TestSet[] testSets = {
-        new TestSet("servoTests",true)
+        new TestSet("servoTests",true),
+        new TestSet("motorTests", true),
+        new TestSet("sensorTests", true)
     };
 
 
@@ -203,9 +207,9 @@ public class RunTests extends LinearOpMode {
                     }else{
                         testSetSelected.getTest(i).failTest();
                     }
+                    serverUpdates.remove(i);
 
                 }
-                serverUpdates.clear();
                 //collect telemetry for the tests
                 uiTelemetry.addHeaderLine("Set "+testSetSelected.name);
                 uiTelemetry.addHeaderLine(String.format(
@@ -244,7 +248,7 @@ public class RunTests extends LinearOpMode {
                 testSetChanged = false;
 
 
-                if(testSetSelected.getTest(menuSelected).getManualPassFail() && !testSetSelected.getTest(menuSelected).done ){
+                if(testSetSelected.getTest(menuSelected).acceptingManualApproval && !testSetSelected.getTest(menuSelected).done ){
                     uiTelemetry.setFooterControls(
                             new String[]{"Dpad Up","Dpad Down","X/A","Triangle/Y"},
                             new String[]{"Up","Down","Pass Test","Fail Test"}
@@ -361,11 +365,17 @@ public class RunTests extends LinearOpMode {
     }
 
 
-    void getAnnotatedClasses(){
+    void getAnnotatedClasses() {
+        OnBotTest currentTest;
         for (ClassLoader i : TestScanner.onBotTests.keySet()) {
-            List<OnBotTest> tests = TestScanner.onBotTests.get(i);
+            List<Class<? extends OnBotTest>> tests = TestScanner.onBotTests.get(i);
             for (int z = 0; z < tests.size(); z++) {
-                OnBotTest currentTest = tests.get(z);
+                try {
+                    currentTest = tests.get(z).getDeclaredConstructor().newInstance();
+                } catch (Exception e) {
+                   continue;
+                }
+
                 currentTest.hardwareMap = hardwareMap;
                 currentTest.telemetry = new TestTelemetry();
                 currentTest.gamepad = gamepad2;

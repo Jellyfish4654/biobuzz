@@ -49,6 +49,10 @@ public class DriveTest extends OnBotTest {
         Scheduler.schedule(c);
         while(Scheduler.isRunning(c)){
             Scheduler.execute();
+            telemetry.addData("X: ",follower.pose().x());
+            telemetry.addData("Y: ",follower.pose().y());
+            telemetry.addData("Heading: ",follower.pose().heading());
+            telemetry.update();
             follower.update();
         }
         if(timeouted){

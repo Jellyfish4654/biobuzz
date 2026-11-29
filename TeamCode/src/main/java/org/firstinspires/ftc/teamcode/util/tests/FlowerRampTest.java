@@ -11,7 +11,7 @@ public class FlowerRampTest extends OnBotTest {
     @Override
     public void run() {
         ServoArm b = new ServoArm(hardwareMap.get(Servo.class,"flower_ramp"), Servo.Direction.FORWARD, () -> ServoArm.FLOWER_POS_UP, () -> ServoArm.FLOWER_POS_DOWN);
-
+        acceptManualApproval();
         while(!Thread.interrupted() && !done){
             b.toggle();
             try {
@@ -20,5 +20,7 @@ public class FlowerRampTest extends OnBotTest {
                 break;
             }
         }
+        telemetry.addData("Flower Ramp: ",b.isDown() ? "Down" : "Up");
+        telemetry.update();
     }
 }

@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import org.firstinspires.ftc.teamcode.framework.scoring.BeamBreak;
 
-@OnBotTestInfo
+@OnBotTestInfo(testSetName = "sensorTests")
 public class BeamBreakTest extends OnBotTest {
 
     @Override
@@ -16,6 +16,8 @@ public class BeamBreakTest extends OnBotTest {
         long startTime = System.currentTimeMillis();
         while(!Thread.interrupted()){
             sensor.update();
+            telemetry.addData("balls",balls);
+            telemetry.update();
             if(sensor.justUnbroke()){
                 balls++;
                 if(balls>=3){
