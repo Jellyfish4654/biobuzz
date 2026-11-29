@@ -48,6 +48,7 @@ public class Shooter {
     }
     
     private void ensureMotorPower(double desired) {
+        desired = Math.max(-1, Math.min(desired, 1));
         if (cachedMotorPower != desired) {
             cachedMotorPower = desired;
             motor.setPower(cachedMotorPower);
@@ -55,7 +56,8 @@ public class Shooter {
     }
     
     private void ensureHoodPos(double desired) {
-        if (desired >= hoodPosMin.getAsDouble() && desired <= hoodPosMax.getAsDouble() && cachedHoodPos != desired) {
+        desired = Math.max(hoodPosMin.getAsDouble(), Math.min(desired, hoodPosMax.getAsDouble()));
+        if (cachedHoodPos != desired) {
             cachedHoodPos = desired;
             hood.setPosition(cachedHoodPos);
         }

@@ -23,6 +23,7 @@ public class ServoArm {
     }
 
     private void ensurePosition(double desired){
+        desired = Math.max(0, Math.min(desired, 1));
         if (cachedPosition != desired) {
             cachedPosition = desired;
             servo.setPosition(cachedPosition);
