@@ -38,7 +38,7 @@ public class NectarShooterTuner extends OpMode {
         servo = hardwareMap.get(Servo.class, "nectar_hood");
         hood = new ServoArm(servo, Servo.Direction.FORWARD, () -> Shooter.NECTAR_HOOD_POS_MIN, () -> Shooter.NECTAR_HOOD_POS_MAX);
 
-        motor = hardwareMap.get(DcMotorEx.class, "pollen_motor");
+        motor = hardwareMap.get(DcMotorEx.class, "nectar_motor");
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
         DoubleSupplier voltage = ()-> controlHub.getInputVoltage(VoltageUnit.VOLTS);
         velocityController = Controller.sum(
