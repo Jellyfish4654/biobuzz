@@ -21,7 +21,7 @@ public class RollerTuner extends OpMode {
         motorIntake = hardwareMap.get(DcMotor.class, "intake_motor");
         motorTransfer = hardwareMap.get(DcMotor.class, "transfer_motor");
         rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER);
-        rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.FORWARD, () -> Roller.TRANSFER_POWER);
+        rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.REVERSE, () -> Roller.TRANSFER_POWER);
     }
 
     @Override
