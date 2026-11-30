@@ -68,7 +68,7 @@ public class RedFlowerAuto extends BaseAuto {
                 ).until(()-> Storage.balls >= 4),
                 follow(follower, toShootTwo()),
                 instant(()->vision.start()),
-                waitUntil(()->vision.areTagsVisible(getTags()) || getRuntime() >= TIME_TO_PARK),
+                waitUntil(()->vision.areTagsVisible(getTags()) || getRuntime() >= TIME_TO_PARK), // TODO: this wait should be redundant, ask Jamie
                 conditional(
                         ()->getRuntime() >= TIME_TO_PARK,
                         sequential(follow(follower, parkFromShoot()),instant(()->shouldStop=true)),

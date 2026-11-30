@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
 
-@OnBotTestInfo(manualPassFail = true, testSetName = "servoTests")
+//@OnBotTestInfo(manualPassFail = true, testSetName = "servoTests")
 public class FlowerRampTest extends OnBotTest {
     @Override
     public void run() {

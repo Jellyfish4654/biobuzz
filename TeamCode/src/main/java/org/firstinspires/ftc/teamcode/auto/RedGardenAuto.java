@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 @Configurable
 @Autonomous(name = "Red Garden", group = "1", preselectTeleOp = "JellyTele")
 public class RedGardenAuto extends BaseAuto {
-    public static double TIME_TO_PARK = 26;
+    public static double TIME_TO_PARK = 26; //TODO: tune this FOR ALL AUTOS
     
     @Override
     protected PoseFactory allianceBasedSetup() {
@@ -69,7 +69,7 @@ public class RedGardenAuto extends BaseAuto {
             waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
             parallel(
                 follow(follower,toFlower()),
-                instant(scorer.flowerRamp::toggle), // TODO: switch this to on or off
+                instant(scorer.flowerRamp::toggle), // TODO: switch this to on or off (for all AUTOS)
                 Groups.loop(instant(scorer::intakeSustain))
             ).until(()-> Storage.balls >= 4),
             follow(follower,toShootTwo()),

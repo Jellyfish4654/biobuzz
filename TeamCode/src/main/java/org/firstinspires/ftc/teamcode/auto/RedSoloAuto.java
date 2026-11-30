@@ -35,7 +35,7 @@ public class RedSoloAuto extends BaseAuto {
     protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90.0); }
 
     @Override
-    protected int[] getTags() { return new int[] {34, 35, 36, 37}; } // TODO: two sets of tags?
+    protected int[] getTags() { return new int[] {}; /*this is not necessary cuz no LL scanning here :)*/ }
 
     boolean shouldStop = false;
 

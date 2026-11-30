@@ -29,6 +29,7 @@ public abstract class BaseOpMode extends OpMode {
     protected Scorer scorer;
     
     // TODO: make sure nothing moves during auto → teleop transition
+    // TODO: uncomment all scorer things once implemented
     @Override
     public void init() { // runs before extended
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
