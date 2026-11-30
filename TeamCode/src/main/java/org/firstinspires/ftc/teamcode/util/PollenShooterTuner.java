@@ -10,40 +10,39 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
-import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
-import org.firstinspires.ftc.teamcode.framework.scoring.Shooter;
 
 import java.util.function.DoubleSupplier;
 
-@Utility(name = "Pollen shooter tuner", description = "Tune hood angle + velocity, kV, and kP")
+@Utility(name = "Pollen shooter tuner", description = "Tune hood angle + velocity controller")
 @Configurable
 public class PollenShooterTuner extends OpMode {
-    private Servo servo;
-    private ServoArm hood;
-
     private DcMotorEx motor;
+    private Servo hood;
     private Controller velocityController;
+    
+    // Tune these
+    public static double KV = 0, KP = 0;
+    public static double TARGET_VELOCITY = 0;
+    public static double HOOD_POSITION = 0;
+    
     private double cachedMotorPower = 0;
-
-    public static double pollen_kV = 0;
-    public static double pollen_kP = 0;
-    public static double pollenTargetVel = 0;
-
-
+    private boolean motorOn = false;
+    
     @Override
     public void init() {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
-
-        servo = hardwareMap.get(Servo.class, "pollen_hood");
-        hood = new ServoArm(servo, Servo.Direction.FORWARD, () -> Shooter.POLLEN_HOOD_POS_MIN, () -> Shooter.POLLEN_HOOD_POS_MAX);
-
+        
+        hood = hardwareMap.get(Servo.class, "pollen_hood");
+        hood.setDirection(Servo.Direction.FORWARD);
+        
         motor = hardwareMap.get(DcMotorEx.class, "pollen_motor");
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
         DoubleSupplier voltage = ()-> controlHub.getInputVoltage(VoltageUnit.VOLTS);
         velocityController = Controller.sum(
-                Controller.proportionalFeedforward(() -> pollen_kV * (12.0 / voltage.getAsDouble())),
-                Controller.proportional(() -> pollen_kP)
+                Controller.proportionalFeedforward(() -> KV * (12.0 / voltage.getAsDouble())),
+                Controller.proportional(() -> KP)
         );
     }
 
@@ -56,8 +55,7 @@ public class PollenShooterTuner extends OpMode {
     }
 
     public void on() {
-        // Hood angle offset based on velocity error (and distance?)
-        ensureMotorPower(velocityController.calculate(pollenTargetVel, pollenTargetVel - motor.getVelocity()));
+        ensureMotorPower(velocityController.calculate(TARGET_VELOCITY, TARGET_VELOCITY - motor.getVelocity()));
     }
 
     public void off() {
@@ -66,21 +64,21 @@ public class PollenShooterTuner extends OpMode {
 
     @Override
     public void loop() {
-        telemetry.addData("Pollen Motor Power", cachedMotorPower);
-        if (gamepad1.xWasPressed()) {
-            off();
-        } else if (gamepad2.triangleWasPressed()) {
+        if (gamepad1.crossWasPressed()) {
+            motorOn = !motorOn;
+        }
+        if (motorOn) {
             on();
+        } else {
+            off();
         }
-
-        telemetry.addData("Pollen Position", servo.getPosition());
-        telemetry.addData("Pollen Down", hood.isDown());
-
-        if (gamepad1.dpad_down) {
-            hood.down();
-        } else if (gamepad1.dpad_up) {
-            hood.up();
-        }
-
+        telemetry.addData("Motor Power", cachedMotorPower);
+        telemetry.addData("Motor Current", motor.getCurrent(CurrentUnit.AMPS));
+        
+        telemetry.addData("Target Velocity", TARGET_VELOCITY);
+        telemetry.addData("Motor Velocity", motor.getVelocity());
+        
+        telemetry.addData("Hood Pos", hood.getPosition());
+        hood.setPosition(HOOD_POSITION);
     }
 }

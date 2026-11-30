@@ -10,40 +10,39 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
-import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
-import org.firstinspires.ftc.teamcode.framework.scoring.Shooter;
 
 import java.util.function.DoubleSupplier;
 
-@Utility(name = "Nectar Shooter Tuner", description = "Tune the velocity and hood angle for the nectar shooter")
+@Utility(name = "Nectar Shooter Tuner", description = "Tune hood angle + velocity controller")
 @Configurable
 public class NectarShooterTuner extends OpMode {
     private DcMotorEx motor;
+    private Servo hood;
     private Controller velocityController;
-    private double cachedMotorPower = 0;
-    private Servo servo;
-    private ServoArm hood;
 
     // Tune these
-    public static double nectar_kV = 0;
-    public static double nectar_kP = 0;
-    public static double nectar_targetVel = 0;
-
+    public static double KV = 0, KP = 0;
+    public static double TARGET_VELOCITY = 0;
+    public static double HOOD_POSITION = 0;
+    
+    private double cachedMotorPower = 0;
+    private boolean motorOn = false;
 
     @Override
     public void init() {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
-        servo = hardwareMap.get(Servo.class, "nectar_hood");
-        hood = new ServoArm(servo, Servo.Direction.FORWARD, () -> Shooter.NECTAR_HOOD_POS_MIN, () -> Shooter.NECTAR_HOOD_POS_MAX);
+        hood = hardwareMap.get(Servo.class, "nectar_hood");
+        hood.setDirection(Servo.Direction.FORWARD);
 
         motor = hardwareMap.get(DcMotorEx.class, "nectar_motor");
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
         DoubleSupplier voltage = ()-> controlHub.getInputVoltage(VoltageUnit.VOLTS);
         velocityController = Controller.sum(
-                Controller.proportionalFeedforward(() -> nectar_kV * (12.0 / voltage.getAsDouble())),
-                Controller.proportional(() -> nectar_kP)
+                Controller.proportionalFeedforward(() -> KV * (12.0 / voltage.getAsDouble())),
+                Controller.proportional(() -> KP)
         );
     }
 
@@ -56,8 +55,7 @@ public class NectarShooterTuner extends OpMode {
     }
 
     public void on() {
-        // Hood angle offset based on velocity error (and distance?)
-        ensureMotorPower(velocityController.calculate(nectar_targetVel, nectar_targetVel - motor.getVelocity()));
+        ensureMotorPower(velocityController.calculate(TARGET_VELOCITY, TARGET_VELOCITY - motor.getVelocity()));
     }
 
     public void off() {
@@ -66,21 +64,21 @@ public class NectarShooterTuner extends OpMode {
 
     @Override
     public void loop() {
-        telemetry.addData("Motor Power", cachedMotorPower);
-        if (gamepad1.squareWasPressed()) {
-            on();
+        if (gamepad1.crossWasPressed()) {
+            motorOn = !motorOn;
         }
-        else if (gamepad1.circleWasPressed()) {
+        if (motorOn) {
+            on();
+        } else {
             off();
         }
+        telemetry.addData("Motor Power", cachedMotorPower);
+        telemetry.addData("Motor Current", motor.getCurrent(CurrentUnit.AMPS));
+        
+        telemetry.addData("Target Velocity", TARGET_VELOCITY);
+        telemetry.addData("Motor Velocity", motor.getVelocity());
 
-        telemetry.addData("Nectar Position", servo.getPosition());
-        telemetry.addData("Nectar Down", hood.isDown());
-
-        if (gamepad1.dpad_left) {
-            hood.down();
-        } else if (gamepad1.dpad_right) {
-            hood.up();
-        }
+        telemetry.addData("Hood Pos", hood.getPosition());
+        hood.setPosition(HOOD_POSITION);
     }
 }
