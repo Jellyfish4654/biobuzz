@@ -15,11 +15,11 @@ public class Shooter {
     public static double POLLEN_KV = 0, POLLEN_KP = 0;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;
     
-    public static double POLLEN_HOOD_POS_MIN = 0, POLLEN_HOOD_POS_MAX = 1;
-    public static double NECTAR_HOOD_POS_MIN = 0, NECTAR_HOOD_POS_MAX = 1;
+    public static double POLLEN_HOOD_ORIGIN = 0, POLLEN_HOOD_RANGE = 1;
+    public static double NECTAR_HOOD_ORIGIN = 0, NECTAR_HOOD_RANGE = 1;
     
     private final Controller velocityController;
-    private final DoubleSupplier hoodPosMin, hoodPosMax;
+    private final DoubleSupplier hoodOrigin, hoodRange;
     
     private final DcMotorEx motor;
     private final Servo hood;
@@ -29,7 +29,7 @@ public class Shooter {
     
     public Shooter(
             DcMotorEx motor, DcMotorEx.Direction motorDirection, DoubleSupplier kV, Supplier<Double> kP,
-            Servo hood, Servo.Direction hoodDirection, DoubleSupplier hoodMinPos, DoubleSupplier hoodMaxPos,
+            Servo hood, Servo.Direction hoodDirection, DoubleSupplier hoodOrigin, DoubleSupplier hoodRange,
             DoubleSupplier voltage
     ) {
         this.motor = motor;
@@ -43,8 +43,8 @@ public class Shooter {
         
         this.hood = hood;
         this.hood.setDirection(hoodDirection);
-        this.hoodPosMin = hoodMinPos;
-        this.hoodPosMax = hoodMaxPos;
+        this.hoodOrigin = hoodOrigin;
+        this.hoodRange = hoodRange;
     }
     
     private void ensureMotorPower(double desired) {
@@ -56,7 +56,8 @@ public class Shooter {
     }
     
     private void ensureHoodPos(double desired) {
-        desired = Math.max(hoodPosMin.getAsDouble(), Math.min(desired, hoodPosMax.getAsDouble()));
+        desired = Math.max(0, Math.min(desired, hoodRange.getAsDouble()));
+        desired += hoodOrigin.getAsDouble();
         if (cachedHoodPos != desired) {
             cachedHoodPos = desired;
             hood.setPosition(cachedHoodPos);

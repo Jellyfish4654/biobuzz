@@ -13,8 +13,8 @@ public class ShooterHoodTest extends OnBotTest {
     public void run() {
         acceptManualApproval();
 
-        ServoArm pollenHood = new ServoArm(hardwareMap.get(Servo.class,"pollen_hood"), Servo.Direction.FORWARD, () -> Shooter.POLLEN_HOOD_POS_MIN, () -> Shooter.POLLEN_HOOD_POS_MAX);
-        ServoArm nectarHood = new ServoArm(hardwareMap.get(Servo.class,"nectar_hood"), Servo.Direction.FORWARD, () -> Shooter.NECTAR_HOOD_POS_MIN, () -> Shooter.NECTAR_HOOD_POS_MAX);
+        ServoArm pollenHood = new ServoArm(hardwareMap.get(Servo.class,"pollen_hood"), Servo.Direction.FORWARD, () -> Shooter.POLLEN_HOOD_ORIGIN, () -> Shooter.POLLEN_HOOD_RANGE);
+        ServoArm nectarHood = new ServoArm(hardwareMap.get(Servo.class,"nectar_hood"), Servo.Direction.FORWARD, () -> Shooter.NECTAR_HOOD_ORIGIN, () -> Shooter.NECTAR_HOOD_RANGE);
 
         while(!Thread.interrupted() && !done){
             pollenHood.toggle();

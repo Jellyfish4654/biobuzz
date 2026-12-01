@@ -55,12 +55,12 @@ public abstract class BaseOpMode extends OpMode {
 //                new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.FORWARD, ()-> Roller.TRANSFER_POWER),
 //                new Shooter(
 //                        hardwareMap.get(DcMotorEx.class, "pollen_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.POLLEN_KV, ()-> Shooter.POLLEN_KP,
-//                        hardwareMap.get(Servo.class, "pollen_hood"), Servo.Direction.FORWARD, ()-> Shooter.POLLEN_HOOD_POS_MIN, ()-> Shooter.POLLEN_HOOD_POS_MAX,
+//                        hardwareMap.get(Servo.class, "pollen_hood"), Servo.Direction.FORWARD, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.POLLEN_HOOD_RANGE,
 //                        voltage
 //                ),
 //                new Shooter(
 //                        hardwareMap.get(DcMotorEx.class, "nectar_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.NECTAR_KV, ()-> Shooter.NECTAR_KP,
-//                        hardwareMap.get(Servo.class, "nectar_hood"), Servo.Direction.FORWARD, ()-> Shooter.NECTAR_HOOD_POS_MIN, ()-> Shooter.NECTAR_HOOD_POS_MAX,
+//                        hardwareMap.get(Servo.class, "nectar_hood"), Servo.Direction.FORWARD, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.NECTAR_HOOD_RANGE,
 //                        voltage
 //                ),
 //                new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN),
