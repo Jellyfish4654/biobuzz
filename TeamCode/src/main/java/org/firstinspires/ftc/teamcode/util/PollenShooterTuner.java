@@ -35,7 +35,7 @@ public class PollenShooterTuner extends OpMode {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
         
         hood = hardwareMap.get(Servo.class, "pollen_hood");
-        hood.setDirection(Servo.Direction.FORWARD);
+        hood.setDirection(Servo.Direction.REVERSE);
         
         motor = hardwareMap.get(DcMotorEx.class, "pollen_motor");
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");

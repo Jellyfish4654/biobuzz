@@ -8,8 +8,8 @@ import java.util.function.DoubleSupplier;
 @Configurable
 public class ServoArm {
     public static double FLOWER_POS_UP = 1, FLOWER_POS_DOWN = 0;
-    public static double POLLEN_POS_UP = 1, POLLEN_POS_DOWN = 0;
-    public static double NECTAR_POS_UP = 1, NECTAR_POS_DOWN = 0;
+    public static double POLLEN_POS_UP = 0.91, POLLEN_POS_DOWN = 0.75;
+    public static double NECTAR_POS_UP = 0.45, NECTAR_POS_DOWN = 0.61;
     
     private final DoubleSupplier posUp, posDown;
     private final Servo servo;

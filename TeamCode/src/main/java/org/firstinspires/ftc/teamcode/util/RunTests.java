@@ -13,7 +13,7 @@ import com.jellyfishbbhs.jellytest.TestTelemetry;
 import com.jellyfishbbhs.jellytest.TestUITelemetry;
 import com.jellyfishbbhs.jellytestplugin.JellyTestPluginManager;
 import com.jellyfishbbhs.jellytestplugin.PanelsJellyTest;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 //sinister stuff
@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @Utility(name = "JellyTest", description = "Run the JellyTest OnBot test suite")
-public class RunTests extends LinearOpMode {
+public class RunTests extends OpMode {
 
     //customize your test sets here!
     //syntax: new TestSet(String name, boolean isAsync)
@@ -71,272 +71,292 @@ public class RunTests extends LinearOpMode {
 
 
     @Override
-    public void runOpMode() throws InterruptedException {
+    public void init() {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
         uiTelemetry = new TestUITelemetry(telemetry);
-        waitForStart();
+    }
+    
+    @Override
+    public void start() {
         getAnnotatedClasses();
-        while(opModeIsActive()){
-            //FSM
-            if(state==State.MENU){
-                runMenu(
-                        String.format("JellyTestly v0.01\n%s tests loaded -- %s test sets loaded", onBotTests.size(), testSets.length + 1),
-                        new String[]{"Run all tests", "Select test to run"},
-                        new String[]{"Dpad Up","Dpad Down","X/A","Triangle/Y"},
-                        new String[]{"Up","Down","Select","Quit"}
-                );
-                if(gamepad1.crossWasPressed()){
-                    if(menuSelected==1){
-                        state = State.SELECTING_TEST_SET;
-                        stateChanged = true;
-                    }else{
-                        state = State.RUNNING_TEST;
-                        runAllTests = true;
-                        testSetSelected = testSets.length > 0? testSets[0]:generalTests;
-                        stateChanged = true;
-                    }
-                }
+    }
 
-            }
-            else if(state==State.SELECTING_TEST_SET){
-                if(stateChanged){
-                    menuSelected = 0;
-                    stateChanged = false;
-                }
-                String[] choices;
-                if(testSetSelected == null){
-                    choices = new String[generalTests.getSize()+testSets.length];
-                    for(int i=0;i<testSets.length;i++){
-                        choices[i] = "*"+testSets[i].name;
-                    }
-                    for(int i=0;i<generalTests.getSize();i++){
-                        choices[i+testSets.length] = generalTests.getTest(i).getName();
-                    }
-
-                    //handle btn presses
-                    if(gamepad1.squareWasPressed()){
-                        //go back
-                        state = State.MENU;
-                        menuSelected = 0;
-                    }else if(gamepad1.circleWasPressed() && menuSelected<testSets.length){
-                        //open set if a set is selected
-                        testSetSelected = getTestSetSelectedByIndex(menuSelected);
-                        menuSelected = 0;
-                    }else if(gamepad1.crossWasPressed()){
-                        //run set/test
-                        testSetSelected = getTestSetSelectedByIndex(menuSelected);
-                        menuSelected = 0;
-                        state = State.RUNNING_TEST;
-                        stateChanged = true;
-                    }
+    @Override
+    public void loop() {
+        
+        //FSM
+        if(state==State.MENU){
+            runMenu(
+                    String.format("JellyTestly v0.01\n%s tests loaded -- %s test sets loaded", onBotTests.size(), testSets.length + 1),
+                    new String[]{"Run all tests", "Select test to run"},
+                    new String[]{"Dpad Up","Dpad Down","X/A","Triangle/Y"},
+                    new String[]{"Up","Down","Select","Quit"}
+            );
+            if(gamepad1.crossWasPressed()){
+                if(menuSelected==1){
+                    state = State.SELECTING_TEST_SET;
+                    stateChanged = true;
                 }else{
-                    choices = new String[testSetSelected.getSize()];
-                    for(int i=0;i<testSetSelected.getSize();i++){
-                        choices[i] = testSetSelected.getTest(i).getName();
-                    }
-                    //handle btn presses
-                    if(gamepad1.squareWasPressed()){
-                        //go back
-                        menuSelected = 0;
-                        testSetSelected = null;
-                    }else if(gamepad1.crossWasPressed()){
-                        //run set/test
-                        OnBotTest desiredTest = testSetSelected.getTest(menuSelected);
-                        testSetSelected = new TestSet(testSetSelected.getTest(menuSelected).getName(),false);
-                        testSetSelected.addTest(desiredTest);
-                        menuSelected = 0;
-                        state = State.RUNNING_TEST;
-                        stateChanged = true;
-                    }
+                    state = State.RUNNING_TEST;
+                    runAllTests = true;
+                    testSetSelected = testSets.length > 0? testSets[0]:generalTests;
+                    stateChanged = true;
+                }
+            }
+
+        }
+        else if(state==State.SELECTING_TEST_SET){
+            if(stateChanged){
+                menuSelected = 0;
+                stateChanged = false;
+            }
+            String[] choices;
+            if(testSetSelected == null){
+                choices = new String[generalTests.getSize()+testSets.length];
+                for(int i=0;i<testSets.length;i++){
+                    choices[i] = "*"+testSets[i].name;
+                }
+                for(int i=0;i<generalTests.getSize();i++){
+                    choices[i+testSets.length] = generalTests.getTest(i).getName();
                 }
 
-                runMenu(
-                        "JellyTest v0.01\nSelect test--tests marked with * are test sets\nTest sets are groups of tests",
-                        choices,
-                        new String[]{"Dpad Down","Dpad Up","Circle/B","X/A","Triangle/Y","Square/X"},
-                        new String[]{"Down","Up","Open (Set)","Run Set/Test","Quit","Back"}
+                //handle btn presses
+                if(gamepad1.squareWasPressed()){
+                    //go back
+                    state = State.MENU;
+                    menuSelected = 0;
+                }else if(gamepad1.circleWasPressed() && menuSelected<testSets.length){
+                    //open set if a set is selected
+                    testSetSelected = getTestSetSelectedByIndex(menuSelected);
+                    menuSelected = 0;
+                }else if(gamepad1.crossWasPressed()){
+                    //run set/test
+                    testSetSelected = getTestSetSelectedByIndex(menuSelected);
+                    menuSelected = 0;
+                    state = State.RUNNING_TEST;
+                    stateChanged = true;
+                }
+            }else{
+                choices = new String[testSetSelected.getSize()];
+                for(int i=0;i<testSetSelected.getSize();i++){
+                    choices[i] = testSetSelected.getTest(i).getName();
+                }
+                //handle btn presses
+                if(gamepad1.squareWasPressed()){
+                    //go back
+                    menuSelected = 0;
+                    testSetSelected = null;
+                }else if(gamepad1.crossWasPressed()){
+                    //run set/test
+                    OnBotTest desiredTest = testSetSelected.getTest(menuSelected);
+                    testSetSelected = new TestSet(testSetSelected.getTest(menuSelected).getName(),false);
+                    testSetSelected.addTest(desiredTest);
+                    menuSelected = 0;
+                    state = State.RUNNING_TEST;
+                    stateChanged = true;
+                }
+            }
 
-                );
+            runMenu(
+                    "JellyTest v0.01\nSelect test--tests marked with * are test sets\nTest sets are groups of tests",
+                    choices,
+                    new String[]{"Dpad Down","Dpad Up","Circle/B","X/A","Triangle/Y","Square/X"},
+                    new String[]{"Down","Up","Open (Set)","Run Set/Test","Quit","Back"}
+
+            );
+
+        }
+        else if(state==State.RUNNING_TEST){
+            uiTelemetry.clearAll();
+
+            if(stateChanged){
+                testSetChanged = true;
+                stateChanged=false;
+
+                menuSelected = 0;
+                currentTestIndex = 0;
+                currentThreads = new Thread[testSetSelected.getSize()];
+
+                //turn tests into threads
+                for(int i=0;i<testSetSelected.getSize();i++){
+                    OnBotTest test = testSetSelected.getTest(i);
+                    currentThreads[i] = new Thread(new Runnable() {
+                        final OnBotTest testToRun = test;
+                        @Override
+                        public void run() {
+                            int repeats = testToRun.getRepeats();
+                            for(int i=0;i<repeats;i++){
+                                testToRun.preRun(i);
+                                testToRun.telemetry.repeatIndex += 1;
+                                testToRun.telemetry.setProgress(0);
+                                testToRun.run();
+                                testToRun.telemetry.setProgress(100);
+                                results.addResult(testSetSelected.name,testToRun.getName(),testToRun.passed);
+                                testToRun.postRun(i);
+                                testToRun.isRunning = true;
+                                testToRun.done = false;
+                            }
+                            testToRun.isRunning = false;
+                            testToRun.done = true;
+                            testRunning = false;
+                        }
+                    },"TestThread"+test.getName());
+                    if(testSetSelected.isAsync){
+                        currentThreads[i].start();
+                    }
+                }
+            }
+            //update with panels plugin
+            HashMap<Integer,Boolean> serverUpdates = testPluginManager.getServerUpdates();
+            for(int i : serverUpdates.keySet()){
+                if(serverUpdates.get(i)){
+                    testSetSelected.getTest(i).passTest();
+                }else{
+                    testSetSelected.getTest(i).failTest();
+                }
+                serverUpdates.remove(i);
 
             }
-            else if(state==State.RUNNING_TEST){
-                uiTelemetry.clearAll();
+            //collect telemetry for the tests
+            uiTelemetry.addHeaderLine("Set "+testSetSelected.name);
+            uiTelemetry.addHeaderLine(String.format(
+                    "|%s| <%s/%s> done - %s pass - %s fail",
+                    progressBarGenerator(testSetSelected.getSize(), testSetSelected.getAmountDone(), 10), //todo, change length?
+                    testSetSelected.getAmountDone(),
+                    testSetSelected.getSize(),
+                    testSetSelected.getAmountPassed(),
+                    testSetSelected.getAmountFailed()
+            ));
 
-                if(stateChanged){
-                    testSetChanged = true;
-                    stateChanged=false;
-
-                    menuSelected = 0;
-                    currentTestIndex = 0;
-                    currentThreads = new Thread[testSetSelected.getSize()];
-
-                    //turn tests into threads
-                    for(int i=0;i<testSetSelected.getSize();i++){
-                        OnBotTest test = testSetSelected.getTest(i);
-                        currentThreads[i] = new Thread(new Runnable() {
-                            final OnBotTest testToRun = test;
-                            @Override
-                            public void run() {
-                                int repeats = testToRun.getRepeats();
-                                for(int i=0;i<repeats;i++){
-                                    testToRun.preRun(i);
-                                    testToRun.telemetry.repeatIndex += 1;
-                                    testToRun.telemetry.setProgress(0);
-                                    testToRun.run();
-                                    testToRun.telemetry.setProgress(100);
-                                    results.addResult(testSetSelected.name,testToRun.getName(),testToRun.passed);
-                                    testToRun.postRun(i);
-                                    testToRun.isRunning = true;
-                                    testToRun.done = false;
-                                }
-                                testToRun.isRunning = false;
-                                testToRun.done = true;
-                                testRunning = false;
-                            }
-                        },"TestThread"+test.getName());
-                        if(testSetSelected.isAsync){
-                            currentThreads[i].start();
-                        }
-                    }
-                }
-                //update with panels plugin
-                HashMap<Integer,Boolean> serverUpdates = testPluginManager.getServerUpdates();
-                for(int i : serverUpdates.keySet()){
-                    if(serverUpdates.get(i)){
-                        testSetSelected.getTest(i).passTest();
-                    }else{
-                        testSetSelected.getTest(i).failTest();
-                    }
-                    serverUpdates.remove(i);
-
-                }
-                //collect telemetry for the tests
-                uiTelemetry.addHeaderLine("Set "+testSetSelected.name);
-                uiTelemetry.addHeaderLine(String.format(
-                        "|%s| <%s/%s> done - %s pass - %s fail",
-                        progressBarGenerator(testSetSelected.getSize(), testSetSelected.getAmountDone(), 10), //todo, change length?
-                        testSetSelected.getAmountDone(),
-                        testSetSelected.getSize(),
-                        testSetSelected.getAmountPassed(),
-                        testSetSelected.getAmountFailed()
+            //collect individual test telemetry
+            for(int i=0; i<testSetSelected.getSize();i++){
+                uiTelemetry.addBodyLine(String.format(
+                        (i==menuSelected?"[[":"")+"Test %s <%s/%s> - |%s| - %s"+(i==menuSelected?"]]":""),
+                        testSetSelected.getTest(i).getName(),
+                        testSetSelected.getTest(i).telemetry.repeatIndex,
+                        testSetSelected.getTest(i).getRepeats(),
+                        progressBarGenerator(100,testSetSelected.getTest(i).telemetry.getProgress(),6),
+                        results.getTestResultString(testSetSelected.name, testSetSelected.getTest(i).getName())
                 ));
 
-                //collect individual test telemetry
-                for(int i=0; i<testSetSelected.getSize();i++){
-                    uiTelemetry.addBodyLine(String.format(
-                            (i==menuSelected?"[[":"")+"Test %s <%s/%s> - |%s| - %s"+(i==menuSelected?"]]":""),
-                            testSetSelected.getTest(i).getName(),
-                            testSetSelected.getTest(i).telemetry.repeatIndex,
-                            testSetSelected.getTest(i).getRepeats(),
-                            progressBarGenerator(100,testSetSelected.getTest(i).telemetry.getProgress(),6),
-                            results.getTestResultString(testSetSelected.name, testSetSelected.getTest(i).getName())
-                    ));
-
-                    //test thread can write to this while I'm reading
-                    synchronized (testSetSelected.getTest(i).telemetry.lines){
-                        for(String line : testSetSelected.getTest(i).telemetry.lines){
-                            uiTelemetry.addBodyLine(line);
-                        }
+                //test thread can write to this while I'm reading
+                synchronized (testSetSelected.getTest(i).telemetry.lines){
+                    for(String line : testSetSelected.getTest(i).telemetry.lines){
+                        uiTelemetry.addBodyLine(line);
                     }
-
-
-                    uiTelemetry.addBodyLine();
                 }
 
-                //update plugin telemetry
-                testPluginManager.updateClient(testSetSelected,results, testSetChanged);
-                testSetChanged = false;
+
+                uiTelemetry.addBodyLine();
+            }
+
+            //update plugin telemetry
+            testPluginManager.updateClient(testSetSelected,results, testSetChanged);
+            testSetChanged = false;
 
 
-                if(testSetSelected.getTest(menuSelected).acceptingManualApproval && !testSetSelected.getTest(menuSelected).done ){
-                    uiTelemetry.setFooterControls(
-                            new String[]{"Dpad Up","Dpad Down","X/A","Triangle/Y"},
-                            new String[]{"Up","Down","Pass Test","Fail Test"}
-                    );
-                    if(gamepad1.crossWasPressed()){
-                        testSetSelected.getTest(menuSelected).passTest();
-                    }else if(gamepad1.triangleWasPressed()){
-                        testSetSelected.getTest(menuSelected).failTest();
-                    }
-                }else{
-                    uiTelemetry.setFooterControls(
-                            new String[]{"Dpad Up","Dpad Down"},
-                            new String[]{"Up","Down"}
-                    );
+            if(testSetSelected.getTest(menuSelected).acceptingManualApproval && !testSetSelected.getTest(menuSelected).done ){
+                uiTelemetry.setFooterControls(
+                        new String[]{"Dpad Up","Dpad Down","X/A","Triangle/Y"},
+                        new String[]{"Up","Down","Pass Test","Fail Test"}
+                );
+                if(gamepad1.crossWasPressed()){
+                    testSetSelected.getTest(menuSelected).passTest();
+                }else if(gamepad1.triangleWasPressed()){
+                    testSetSelected.getTest(menuSelected).failTest();
                 }
+            }else{
+                uiTelemetry.setFooterControls(
+                        new String[]{"Dpad Up","Dpad Down"},
+                        new String[]{"Up","Down"}
+                );
+            }
 
-                //along with actually moving the cursor, it clears any buttonpresses
-                //this is so if i am on automatic test 0 and I click the cross
-                //and i switch to manual test 1, the cross doesnt count
-                if(gamepad1.dpadDownWasPressed()){
-                    menuSelected = menuSelected == testSetSelected.getSize()-1?0:menuSelected+1;
-                    gamepad1.crossWasPressed();
-                    gamepad1.triangleWasPressed();
-                }else if(gamepad1.dpadUpWasPressed()){
-                    menuSelected = menuSelected == 0?testSetSelected.getSize()-1:menuSelected-1;
-                    gamepad1.crossWasPressed();
-                    gamepad1.triangleWasPressed();
-                }
+            //along with actually moving the cursor, it clears any buttonpresses
+            //this is so if i am on automatic test 0 and I click the cross
+            //and i switch to manual test 1, the cross doesnt count
+            if(gamepad1.dpadDownWasPressed()){
+                menuSelected = menuSelected == testSetSelected.getSize()-1?0:menuSelected+1;
+                gamepad1.crossWasPressed();
+                gamepad1.triangleWasPressed();
+            }else if(gamepad1.dpadUpWasPressed()){
+                menuSelected = menuSelected == 0?testSetSelected.getSize()-1:menuSelected-1;
+                gamepad1.crossWasPressed();
+                gamepad1.triangleWasPressed();
+            }
 
-                //all tests done logic for nonasync testsets
-                if(!testSetSelected.isAsync && !testRunning){
-                    if(currentTestIndex==currentThreads.length){
-                        if(runAllTests){
-                            stateChanged = true;
-                            allTestSetsIndex++;
-                            if(allTestSetsIndex==testSets.length){
-                                testSetSelected = generalTests;
-                            }else if(allTestSetsIndex>testSets.length){
-                                state = State.TEST_RESULT_SUMMARY;
-                            }else{
-                                testSetSelected = testSets[allTestSetsIndex];
-                            }
-                        }else{
-                            stateChanged = true;
+            //all tests done logic for nonasync testsets
+            if(!testSetSelected.isAsync && !testRunning){
+                if(currentTestIndex==currentThreads.length){
+                    if(runAllTests){
+                        stateChanged = true;
+                        allTestSetsIndex++;
+                        if(allTestSetsIndex==testSets.length){
+                            testSetSelected = generalTests;
+                        }else if(allTestSetsIndex>testSets.length){
                             state = State.TEST_RESULT_SUMMARY;
+                        }else{
+                            testSetSelected = testSets[allTestSetsIndex];
                         }
                     }else{
-                        currentThreads[currentTestIndex].start();
-                        testRunning = true;
-                        currentTestIndex++;
+                        stateChanged = true;
+                        state = State.TEST_RESULT_SUMMARY;
                     }
+                }else{
+                    currentThreads[currentTestIndex].start();
+                    testRunning = true;
+                    currentTestIndex++;
                 }
+            }
 
-                //all tests done logic for async testsets
-                if(testSetSelected.isAsync){
-                    if(testSetSelected.getAmountDone() == testSetSelected.getSize()){
-                        if(runAllTests){
-                            stateChanged = true;
-                            allTestSetsIndex++;
+            //all tests done logic for async testsets
+            if(testSetSelected.isAsync){
+                if(testSetSelected.getAmountDone() == testSetSelected.getSize()){
+                    if(runAllTests){
+                        stateChanged = true;
+                        allTestSetsIndex++;
 
-                            if(allTestSetsIndex==testSets.length){
-                                testSetSelected = generalTests;
-                            }else if(allTestSetsIndex>testSets.length){
-                                state = State.TEST_RESULT_SUMMARY;
-                            }else{
-                                testSetSelected = testSets[allTestSetsIndex];
-                            }
-                        }else{
-                            stateChanged = true;
+                        if(allTestSetsIndex==testSets.length){
+                            testSetSelected = generalTests;
+                        }else if(allTestSetsIndex>testSets.length){
                             state = State.TEST_RESULT_SUMMARY;
+                        }else{
+                            testSetSelected = testSets[allTestSetsIndex];
                         }
+                    }else{
+                        stateChanged = true;
+                        state = State.TEST_RESULT_SUMMARY;
                     }
                 }
+            }
 
 
-            }
-            else if(state==State.TEST_RESULT_SUMMARY){
-                uiTelemetry.setFooter("");
-                uiTelemetry.setHeader("All done! Results:");
-                uiTelemetry.setBody(results.toString());
-            }
-            else if(state==State.TO_QUIT){
-                return;
-            }
-            uiTelemetry.updateTelemetry();
         }
+        else if(state==State.TEST_RESULT_SUMMARY){
+            uiTelemetry.setFooter("");
+            uiTelemetry.setHeader("All done! Results:");
+            uiTelemetry.setBody(results.toString());
+        }
+        else if(state==State.TO_QUIT){
+            return;
+        }
+        uiTelemetry.updateTelemetry();
+    
+        
 
     }
+    
+    @Override
+    public void stop() {
+        for (Thread t : currentThreads){
+            try{
+                t.interrupt();
+            } catch (Exception e) {
+                continue;
+            }
+        }
+    }
+    
     /**Utility function for making string progress bars*/
     String progressBarGenerator(double total, double value, int length){
         double amtToFill = (value/total)*length;

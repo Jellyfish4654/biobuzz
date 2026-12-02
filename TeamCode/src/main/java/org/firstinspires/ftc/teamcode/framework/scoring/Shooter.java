@@ -15,8 +15,8 @@ public class Shooter {
     public static double POLLEN_KV = 0, POLLEN_KP = 0;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;
     
-    public static double POLLEN_HOOD_ORIGIN = 0, POLLEN_HOOD_RANGE = 1;
-    public static double NECTAR_HOOD_ORIGIN = 0, NECTAR_HOOD_RANGE = 1;
+    public static double POLLEN_HOOD_ORIGIN = 0.03, POLLEN_HOOD_RANGE = 0.44;
+    public static double NECTAR_HOOD_ORIGIN = 0.14, NECTAR_HOOD_RANGE = 0.45;
     
     private final Controller velocityController;
     private final DoubleSupplier hoodOrigin, hoodRange;

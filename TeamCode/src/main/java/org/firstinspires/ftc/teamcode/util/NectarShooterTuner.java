@@ -35,7 +35,7 @@ public class NectarShooterTuner extends OpMode {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         hood = hardwareMap.get(Servo.class, "nectar_hood");
-        hood.setDirection(Servo.Direction.FORWARD);
+        hood.setDirection(Servo.Direction.REVERSE);
 
         motor = hardwareMap.get(DcMotorEx.class, "nectar_motor");
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
