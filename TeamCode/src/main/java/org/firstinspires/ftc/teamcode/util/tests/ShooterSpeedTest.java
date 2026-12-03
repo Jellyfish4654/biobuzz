@@ -58,6 +58,7 @@ public class ShooterSpeedTest extends OnBotTest {
 
             if(Math.abs(nectarMotor.getVelocity()-nectar_targetVel) < 50 && Math.abs(pollenMotor.getVelocity()-pollen_targetVel) < 50){
                 passTest();
+                return;
             }
         }
         failTest();

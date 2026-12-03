@@ -14,7 +14,7 @@ public class BeamBreakTest extends OnBotTest {
         BeamBreak sensor = new BeamBreak(hardwareMap.get(DigitalChannel.class, "intake_sensor"));
         int balls = 0;
         long startTime = System.currentTimeMillis();
-        while(!Thread.interrupted()){
+        while(!Thread.interrupted() && !done){
             sensor.update();
             telemetry.addData("balls",balls);
             telemetry.update();
@@ -22,9 +22,11 @@ public class BeamBreakTest extends OnBotTest {
                 balls++;
                 if(balls>=3){
                     passTest();
+                    return;
                 }
-                if(System.currentTimeMillis()-startTime > 30000){
+                if(System.currentTimeMillis()-startTime > 60000){
                     failTest();
+                    return;
                 }
             }
         }

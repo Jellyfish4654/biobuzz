@@ -20,6 +20,7 @@ public class VisionTest extends OnBotTest {
             //red flower tags
             if(v.areTagsVisible(new int[]{30, 31, 32, 33})){
                 passTest();
+                return;
             }
         }
 
