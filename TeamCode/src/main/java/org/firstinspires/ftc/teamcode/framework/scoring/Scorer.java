@@ -46,18 +46,18 @@ public class Scorer {
                 intake.off();
                 transfer.off();
                 blockerPollen.down();
-                blockerNectar.down();
+//                blockerNectar.down();
                 shooterPollen.off();
-                shooterNectar.off();
+//                shooterNectar.off();
                 break;
             }
             case INTAKE: {
                 intake.on();
                 transfer.on();
                 blockerPollen.down();
-                blockerNectar.down();
+//                blockerNectar.down();
                 shooterPollen.off();
-                shooterNectar.off();
+//                shooterNectar.off();
                 
                 mode = Mode.IDLE; // transient
                 break;
@@ -71,9 +71,9 @@ public class Scorer {
                     intake.off();
                     transfer.off();
                     blockerPollen.down();
-                    blockerNectar.down();
+//                    blockerNectar.down();
                     shooterPollen.on(shootDist);
-                    shooterNectar.on(shootDist);
+//                    shooterNectar.on(shootDist);
                 } else {
                     mode = Mode.SHOOT;
                     modeSwitchTime = System.currentTimeMillis();
@@ -86,9 +86,9 @@ public class Scorer {
                     intake.on();
                     transfer.on();
                     blockerPollen.up();
-                    blockerNectar.up();
+//                    blockerNectar.up();
                     shooterPollen.on(shootDist);
-                    shooterNectar.on(shootDist);
+//                    shooterNectar.on(shootDist);
                 } else { // time is up -- go idle
                     Storage.balls = 0;
                     mode = Mode.IDLE;
@@ -99,9 +99,9 @@ public class Scorer {
                 intake.reverse();
                 transfer.reverse();
                 blockerPollen.up();
-                blockerNectar.up();
+//                blockerNectar.up();
                 shooterPollen.off();
-                shooterNectar.off();
+//                shooterNectar.off();
                 
                 mode = Mode.IDLE; // transient
                 break;
