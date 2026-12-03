@@ -35,17 +35,17 @@ public class JellyTele extends BaseOpMode {
         controls.syncWithPanels();
         
         
-//        if (controls.eject()) {
-//            scorer.ejectSustain();
-//        } else if (controls.shoot()) {
-//            scorer.shootStart();
-//        } else if (controls.intake()) {
-//            scorer.intakeSustain();
-//        }
-//
-//        if (controls.flowerPressed()) {
-//            scorer.flowerRamp.toggle();
-//        }
+        if (controls.eject()) {
+            scorer.ejectSustain();
+        } else if (controls.shoot()) {
+            scorer.shootStart();
+        } else if (controls.intake()) {
+            scorer.intakeSustain();
+        }
+
+        if (controls.flowerPressed()) {
+            scorer.flowerRamp.toggle();
+        }
 
         updateManualDrive();
 
@@ -77,7 +77,7 @@ public class JellyTele extends BaseOpMode {
         telemetry.addData("\tTurn", "%.2f", controls.driveTurn());
         
         // aim assistance TODO: test this
-        if (/*scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT*/ false) {
+        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT) {
             Pose robotPose = follower.pose();
             double distX = Storage.targetCell(robotPose).x() - robotPose.x();
             double distY = Storage.targetCell(robotPose).y() - robotPose.y();
@@ -86,7 +86,7 @@ public class JellyTele extends BaseOpMode {
             powers = headingLock(Constants.foresightConfig, follower, powers, targetHeading, AIM_ASSISTANCE_STRENGTH);
         }
         
-        if (/*scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT ||*/ controls.driveHoldOverride()) {
+        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT || controls.driveHoldOverride()) {
             ManualDrive.driveOrHold(follower, powers, 0, HOLD_START_VELOCITY);
         } else {
             follower.manual(powers);

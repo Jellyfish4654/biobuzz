@@ -29,7 +29,6 @@ public abstract class BaseOpMode extends OpMode {
     protected Scorer scorer;
     
     // TODO: make sure nothing moves during auto → teleop transition
-    // TODO: uncomment all scorer things once implemented
     @Override
     public void init() { // runs before extended
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
@@ -48,24 +47,24 @@ public abstract class BaseOpMode extends OpMode {
         
         follower = Constants.createFollower(hardwareMap);
         
-//        scorer = new Scorer(
-//                new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotor.Direction.FORWARD, ()-> Roller.INTAKE_POWER),
-//                new BeamBreak(hardwareMap.get(DigitalChannel.class, "intake_sensor")),
-//                new ServoArm(hardwareMap.get(Servo.class, "flower_ramp"), Servo.Direction.FORWARD, ()-> ServoArm.FLOWER_POS_UP, ()-> ServoArm.FLOWER_POS_DOWN),
-//                new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.FORWARD, ()-> Roller.TRANSFER_POWER),
-//                new Shooter(
-//                        hardwareMap.get(DcMotorEx.class, "pollen_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.POLLEN_KV, ()-> Shooter.POLLEN_KP,
-//                        hardwareMap.get(Servo.class, "pollen_hood"), Servo.Direction.REVERSE, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.POLLEN_HOOD_RANGE,
-//                        voltage
-//                ),
-//                new Shooter(
-//                        hardwareMap.get(DcMotorEx.class, "nectar_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.NECTAR_KV, ()-> Shooter.NECTAR_KP,
-//                        hardwareMap.get(Servo.class, "nectar_hood"), Servo.Direction.REVERSE, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.NECTAR_HOOD_RANGE,
-//                        voltage
-//                ),
-//                new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN),
-//                new ServoArm(hardwareMap.get(Servo.class,"nectar_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.NECTAR_POS_UP, ()-> ServoArm.NECTAR_POS_DOWN)
-//        );
+        scorer = new Scorer(
+                new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotor.Direction.FORWARD, ()-> Roller.INTAKE_POWER),
+                new BeamBreak(hardwareMap.get(DigitalChannel.class, "intake_sensor")),
+                new ServoArm(hardwareMap.get(Servo.class, "flower_ramp"), Servo.Direction.FORWARD, ()-> ServoArm.FLOWER_POS_UP, ()-> ServoArm.FLOWER_POS_DOWN),
+                new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.FORWARD, ()-> Roller.TRANSFER_POWER),
+                new Shooter(
+                        hardwareMap.get(DcMotorEx.class, "pollen_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.POLLEN_KV, ()-> Shooter.POLLEN_KP,
+                        hardwareMap.get(Servo.class, "pollen_hood"), Servo.Direction.REVERSE, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.POLLEN_HOOD_RANGE,
+                        voltage
+                ),
+                new Shooter(
+                        hardwareMap.get(DcMotorEx.class, "nectar_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.NECTAR_KV, ()-> Shooter.NECTAR_KP,
+                        hardwareMap.get(Servo.class, "nectar_hood"), Servo.Direction.REVERSE, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.NECTAR_HOOD_RANGE,
+                        voltage
+                ),
+                new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN),
+                new ServoArm(hardwareMap.get(Servo.class,"nectar_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.NECTAR_POS_UP, ()-> ServoArm.NECTAR_POS_DOWN)
+        );
     }
     
     @Override
@@ -84,12 +83,12 @@ public abstract class BaseOpMode extends OpMode {
     public void loop() { // runs after extended
         follower.update();
         Storage.poseBackup = follower.pose();
-        //scorer.update(follower.pose());
+        scorer.update(follower.pose());
         
-//        telemetry.addLine("\n<b>Scorer:</b>");
-//        telemetry.addData("\tMode", scorer.mode());
-//        telemetry.addData("\tBalls", Storage.balls);
-//        telemetry.addData("\tFlower Ramp Down", scorer.flowerRamp.isDown());
+        telemetry.addLine("\n<b>Scorer:</b>");
+        telemetry.addData("\tMode", scorer.mode());
+        telemetry.addData("\tBalls", Storage.balls);
+        telemetry.addData("\tFlower Ramp Down", scorer.flowerRamp.isDown());
         
         // TODO: determine how much of this is useful
         telemetry.addLine("\n<b>Follower:</b>");
@@ -118,8 +117,8 @@ public abstract class BaseOpMode extends OpMode {
         follower.update();
         Storage.poseBackup = follower.pose();
         
-//        scorer.emergencyStop();
-//        scorer.update(follower.pose());
+        scorer.emergencyStop();
+        scorer.update(follower.pose());
     }
     
     private long prevLoopNanoTime = 0L;
