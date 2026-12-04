@@ -1,9 +1,19 @@
 package org.firstinspires.ftc.teamcode.util;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.api.Paths;
 import com.pedropathing.controllers.Controller;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.commands.Commands;
+import com.pedropathing.ivy.groups.Groups;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
@@ -14,6 +24,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
+import org.firstinspires.ftc.teamcode.framework.pedro.Constants;
 import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
 import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
 
@@ -33,14 +44,35 @@ public class PollenShooterTuner extends OpMode {
     public static double TARGET_VELOCITY = 0;
     public static double HOOD_POSITION = 0.11;
     public static double MANUAL_POWER = 0;
+
+    public static double TARGET_DISTANCE = 0;
+    private double cachedDistance = 0;
+    private Follower follower;
+    private Command followerCommand;
     
     private double cachedMotorPower = 0;
     private int state = 0;
+
+
     
     @Override
     public void init() {
+
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
-        
+
+        follower = Constants.createFollower(hardwareMap);
+        follower.setPose(new Pose(0,0,0));
+
+        followerCommand = Groups.loop(
+                Groups.sequential(
+                        Commands.waitUntil(()->cachedDistance!=-TARGET_DISTANCE),
+                        Groups.sequential(
+                                follow(follower, Paths.line(new Pose(0, cachedDistance),new Pose(0, -TARGET_DISTANCE)).constant(0)),
+                                instant(()-> cachedDistance = -TARGET_DISTANCE)
+                        )
+                )
+        );
+
         hood = hardwareMap.get(Servo.class, "pollen_hood");
         hood.setDirection(Servo.Direction.REVERSE);
         
@@ -55,6 +87,7 @@ public class PollenShooterTuner extends OpMode {
         intake = new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotorSimple.Direction.FORWARD, ()-> Roller.INTAKE_POWER, ()-> Roller.INTAKE_POWER);
         transfer = new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotorSimple.Direction.REVERSE, ()-> Roller.TRANSFER_POWER_LOW, ()-> Roller.TRANSFER_POWER_HIGH);
         blocker = new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN);
+        Scheduler.schedule(followerCommand);
     }
 
 
@@ -76,6 +109,7 @@ public class PollenShooterTuner extends OpMode {
 
     @Override
     public void loop() {
+        Scheduler.execute();
         if (gamepad1.crossWasPressed()) {
             state++;
             if (state > 3) {
@@ -127,6 +161,17 @@ public class PollenShooterTuner extends OpMode {
         telemetry.addData("Motor Velocity", motor.getVelocity());
         
         telemetry.addData("Hood Pos", hood.getPosition());
+
+        telemetry.addData("Target Position",TARGET_DISTANCE);
+        telemetry.addData("Current Position",follower.pose().y());
+        telemetry.addData("Cached Position",cachedDistance);
         hood.setPosition(HOOD_POSITION);
+
+        follower.update();
+    }
+
+    @Override
+    public void stop() {
+        Scheduler.cancel(followerCommand);
     }
 }
