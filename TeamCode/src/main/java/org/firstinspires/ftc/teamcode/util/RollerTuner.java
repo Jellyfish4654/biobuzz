@@ -20,8 +20,8 @@ public class RollerTuner extends OpMode {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
         motorIntake = hardwareMap.get(DcMotor.class, "intake_motor");
         motorTransfer = hardwareMap.get(DcMotor.class, "transfer_motor");
-        rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER);
-        rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.REVERSE, () -> Roller.TRANSFER_POWER);
+        rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER, () -> Roller.INTAKE_POWER);
+        rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.REVERSE, () -> Roller.TRANSFER_POWER_LOW, () -> Roller.TRANSFER_POWER_HIGH);
     }
 
     @Override
@@ -30,7 +30,7 @@ public class RollerTuner extends OpMode {
         telemetry.addData("Intake On", rollerIntake.isOn());
 
         if (gamepad1.dpad_down) {
-            rollerIntake.on();
+            rollerIntake.onHigh();
         } else if (gamepad1.dpad_up) {
             rollerIntake.off();
         }
@@ -39,7 +39,7 @@ public class RollerTuner extends OpMode {
         telemetry.addData("Transfer On", rollerTransfer.isOn());
 
         if (gamepad1.dpad_left) {
-            rollerTransfer.on();
+            rollerTransfer.onHigh();
         } else if (gamepad1.dpad_right) {
             rollerTransfer.off();
         }

@@ -7,11 +7,15 @@ import com.pedropathing.controllers.Controller;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
+import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
+import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
 
 import java.util.function.DoubleSupplier;
 
@@ -21,14 +25,17 @@ public class PollenShooterTuner extends OpMode {
     private DcMotorEx motor;
     private Servo hood;
     private Controller velocityController;
+    private Roller intake, transfer;
+    private ServoArm blocker;
     
     // Tune these
-    public static double KV = 0, KP = 0;
+    public static double KV = 0.00057, KP = 0.005;
     public static double TARGET_VELOCITY = 0;
-    public static double HOOD_POSITION = 0;
+    public static double HOOD_POSITION = 0.03;
+    public static double MANUAL_POWER = 0;
     
     private double cachedMotorPower = 0;
-    private boolean motorOn = false;
+    private int state = 0;
     
     @Override
     public void init() {
@@ -44,10 +51,15 @@ public class PollenShooterTuner extends OpMode {
                 Controller.proportionalFeedforward(() -> KV * (12.0 / voltage.getAsDouble())),
                 Controller.proportional(() -> KP)
         );
+        
+        intake = new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotorSimple.Direction.FORWARD, ()-> Roller.INTAKE_POWER, ()-> Roller.INTAKE_POWER);
+        transfer = new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotorSimple.Direction.REVERSE, ()-> Roller.TRANSFER_POWER_LOW, ()-> Roller.TRANSFER_POWER_HIGH);
+        blocker = new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN);
     }
 
 
     private void ensureMotorPower(double desired) {
+        desired = Math.max(-1, Math.min(desired, 1));
         if (cachedMotorPower != desired) {
             cachedMotorPower = desired;
             motor.setPower(cachedMotorPower);
@@ -65,13 +77,49 @@ public class PollenShooterTuner extends OpMode {
     @Override
     public void loop() {
         if (gamepad1.crossWasPressed()) {
-            motorOn = !motorOn;
+            state++;
+            if (state > 3) {
+                state = 0;
+            }
         }
-        if (motorOn) {
-            on();
+        
+        if (state == 1) {
+            off();
+            
+            intake.onHigh();
+            transfer.onLow();
+            blocker.down();
+        }
+        else if (state == 2) {
+            if (MANUAL_POWER != 0) {
+                ensureMotorPower(MANUAL_POWER);
+            } else {
+                on();
+            }
+            
+            intake.off();
+            transfer.off();
+            blocker.down();
+        } else if (state == 3) {
+            if (MANUAL_POWER != 0) {
+                ensureMotorPower(MANUAL_POWER);
+            } else {
+                on();
+            }
+            
+            intake.onHigh();
+            transfer.onHigh();
+            blocker.up();
         } else {
             off();
+            
+            intake.off();
+            transfer.off();
+            blocker.down();
         }
+        
+        telemetry.addData("State", state);
+        
         telemetry.addData("Motor Power", cachedMotorPower);
         telemetry.addData("Motor Current", motor.getCurrent(CurrentUnit.AMPS));
         

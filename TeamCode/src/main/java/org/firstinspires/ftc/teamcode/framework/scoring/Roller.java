@@ -7,16 +7,18 @@ import java.util.function.DoubleSupplier;
 
 @Configurable
 public class Roller {
-    public static double INTAKE_POWER = 1, TRANSFER_POWER = 1;
-    private final DoubleSupplier power;
+    public static double INTAKE_POWER = 1;
+    public static double TRANSFER_POWER_LOW = 0.3, TRANSFER_POWER_HIGH = 1;
+    private final DoubleSupplier powerLow, powerHigh;
     private final DcMotor motor;
     private double cachedPower = 0;
 
-    public Roller(DcMotor motor, DcMotor.Direction direction, DoubleSupplier power) {
+    public Roller(DcMotor motor, DcMotor.Direction direction, DoubleSupplier powerLow, DoubleSupplier powerHigh) {
         this.motor = motor;
         this.motor.setDirection(direction);
         this.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.power = power;
+        this.powerLow = powerLow;
+        this.powerHigh = powerHigh;
     }
 
     private void ensurePower(double desired) {
@@ -27,12 +29,16 @@ public class Roller {
         }
     }
 
-    public void on() {
-        ensurePower(power.getAsDouble());
+    public void onLow() {
+        ensurePower(powerLow.getAsDouble());
+    }
+    
+    public void onHigh() {
+        ensurePower(powerHigh.getAsDouble());
     }
     
     public void reverse() {
-        ensurePower(-power.getAsDouble());
+        ensurePower(-powerHigh.getAsDouble());
     }
 
     public void off() {

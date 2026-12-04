@@ -52,8 +52,8 @@ public class Scorer {
                 break;
             }
             case INTAKE: {
-                intake.on();
-                transfer.on();
+                intake.onHigh();
+                transfer.onLow();
                 blockerPollen.down();
 //                blockerNectar.down();
                 shooterPollen.off();
@@ -83,8 +83,8 @@ public class Scorer {
             case SHOOT: {
                 if (System.currentTimeMillis() - modeSwitchTime < SHOOT_MS) {
                     double shootDist = robotPose.distance(Storage.targetCell(robotPose));
-                    intake.on();
-                    transfer.on();
+                    intake.onHigh();
+                    transfer.onHigh();
                     blockerPollen.up();
 //                    blockerNectar.up();
                     shooterPollen.on(shootDist);

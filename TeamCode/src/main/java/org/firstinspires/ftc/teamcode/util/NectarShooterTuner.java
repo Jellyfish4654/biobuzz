@@ -26,6 +26,7 @@ public class NectarShooterTuner extends OpMode {
     public static double KV = 0, KP = 0;
     public static double TARGET_VELOCITY = 0;
     public static double HOOD_POSITION = 0;
+    public static double MANUAL_POWER = 0;
     
     private double cachedMotorPower = 0;
     private boolean motorOn = false;
@@ -48,6 +49,7 @@ public class NectarShooterTuner extends OpMode {
 
 
     private void ensureMotorPower(double desired) {
+        desired = Math.max(-1, Math.min(desired, 1));
         if (cachedMotorPower != desired) {
             cachedMotorPower = desired;
             motor.setPower(cachedMotorPower);
@@ -68,7 +70,11 @@ public class NectarShooterTuner extends OpMode {
             motorOn = !motorOn;
         }
         if (motorOn) {
-            on();
+            if (MANUAL_POWER != 0) {
+                ensureMotorPower(MANUAL_POWER);
+            } else {
+                on();
+            }
         } else {
             off();
         }

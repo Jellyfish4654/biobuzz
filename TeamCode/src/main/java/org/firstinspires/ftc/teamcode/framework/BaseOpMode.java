@@ -48,10 +48,10 @@ public abstract class BaseOpMode extends OpMode {
         follower = Constants.createFollower(hardwareMap);
         
         scorer = new Scorer(
-                new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotor.Direction.FORWARD, ()-> Roller.INTAKE_POWER),
+                new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotor.Direction.FORWARD, ()-> Roller.INTAKE_POWER, ()-> Roller.INTAKE_POWER),
                 new BeamBreak(hardwareMap.get(DigitalChannel.class, "intake_sensor")),
                 new ServoArm(hardwareMap.get(Servo.class, "flower_ramp"), Servo.Direction.FORWARD, ()-> ServoArm.FLOWER_POS_UP, ()-> ServoArm.FLOWER_POS_DOWN),
-                new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.FORWARD, ()-> Roller.TRANSFER_POWER),
+                new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.FORWARD, ()-> Roller.TRANSFER_POWER_LOW, ()-> Roller.TRANSFER_POWER_HIGH),
                 new Shooter(
                         hardwareMap.get(DcMotorEx.class, "pollen_motor"), DcMotorEx.Direction.FORWARD, ()-> Shooter.POLLEN_KV, ()-> Shooter.POLLEN_KP,
                         hardwareMap.get(Servo.class, "pollen_hood"), Servo.Direction.REVERSE, ()-> Shooter.NECTAR_HOOD_ORIGIN, ()-> Shooter.POLLEN_HOOD_RANGE,
