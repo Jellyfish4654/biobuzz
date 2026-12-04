@@ -29,9 +29,9 @@ public class PollenShooterTuner extends OpMode {
     private ServoArm blocker;
     
     // Tune these
-    public static double KV = 0.00057, KP = 0.005;
+    public static double KV = 0.00057, KP = 0.003;
     public static double TARGET_VELOCITY = 0;
-    public static double HOOD_POSITION = 0.03;
+    public static double HOOD_POSITION = 0.11;
     public static double MANUAL_POWER = 0;
     
     private double cachedMotorPower = 0;
@@ -59,7 +59,7 @@ public class PollenShooterTuner extends OpMode {
 
 
     private void ensureMotorPower(double desired) {
-        desired = Math.max(-1, Math.min(desired, 1));
+        desired = Math.max(0, Math.min(desired, 1));
         if (cachedMotorPower != desired) {
             cachedMotorPower = desired;
             motor.setPower(cachedMotorPower);

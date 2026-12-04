@@ -12,10 +12,10 @@ import java.util.function.Supplier;
 public class Shooter {
     public static double READY_VELOCITY_THRESHOLD = 200; // TODO: tune
     
-    public static double POLLEN_KV = 0.00057, POLLEN_KP = 0.005;
+    public static double POLLEN_KV = 0.00057, POLLEN_KP = 0.003;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;
     
-    public static double POLLEN_HOOD_ORIGIN = 0.03, POLLEN_HOOD_RANGE = 0.44;
+    public static double POLLEN_HOOD_ORIGIN = 0.11, POLLEN_HOOD_RANGE = 0.44;
     public static double NECTAR_HOOD_ORIGIN = 0.14, NECTAR_HOOD_RANGE = 0.45;
     
     private final Controller velocityController;
@@ -48,7 +48,7 @@ public class Shooter {
     }
     
     private void ensureMotorPower(double desired) {
-        desired = Math.max(-1, Math.min(desired, 1));
+        desired = Math.max(0, Math.min(desired, 1));
         if (cachedMotorPower != desired) {
             cachedMotorPower = desired;
             motor.setPower(cachedMotorPower);

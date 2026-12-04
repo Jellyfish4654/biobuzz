@@ -8,7 +8,7 @@ import java.util.function.DoubleSupplier;
 @Configurable
 public class Roller {
     public static double INTAKE_POWER = 1;
-    public static double TRANSFER_POWER_LOW = 0.3, TRANSFER_POWER_HIGH = 1;
+    public static double TRANSFER_POWER_LOW = 1, TRANSFER_POWER_HIGH = 0.9;
     private final DoubleSupplier powerLow, powerHigh;
     private final DcMotor motor;
     private double cachedPower = 0;
