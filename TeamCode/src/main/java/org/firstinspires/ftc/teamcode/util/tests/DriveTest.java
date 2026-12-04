@@ -11,6 +11,8 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.math.Pose;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
+
 import org.firstinspires.ftc.teamcode.framework.pedro.Constants;
 
 @OnBotTestInfo
@@ -30,7 +32,7 @@ public class DriveTest extends OnBotTest {
         Pose pose5 = new Pose(0,0, 0);
         Command c = Groups.race(
                 Groups.sequential(
-                        follow(follower, Paths.line(pose5,pose1).linear(pose5,pose1)),
+                        hold(follower,pose1),
                         instant(()->telemetry.setProgress(12)),
                         follow(follower, Paths.line(pose1,pose2).linear(pose1,pose2)),
                         instant(()->telemetry.setProgress(25)),

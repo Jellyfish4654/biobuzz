@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.util;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -14,6 +16,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
@@ -29,6 +32,7 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
 import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
 
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 @Utility(name = "Pollen shooter tuner", description = "Tune hood angle + velocity controller")
 @Configurable
@@ -46,9 +50,9 @@ public class PollenShooterTuner extends OpMode {
     public static double MANUAL_POWER = 0;
 
     public static double TARGET_DISTANCE = 0;
-    private double cachedDistance = 0;
+    private double cachedDistance = -0;
     private Follower follower;
-    private Command followerCommand;
+    private Supplier<Command> followerCommand;
     
     private double cachedMotorPower = 0;
     private int state = 0;
@@ -61,13 +65,13 @@ public class PollenShooterTuner extends OpMode {
         telemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
         follower = Constants.createFollower(hardwareMap);
-        follower.setPose(new Pose(0,0,0));
+        follower.setPose(new Pose(0,0,Math.toRadians(90)));
 
-        followerCommand = Groups.loop(
+        followerCommand = () -> Groups.loop(
                 Groups.sequential(
                         Commands.waitUntil(()->cachedDistance!=-TARGET_DISTANCE),
                         Groups.sequential(
-                                follow(follower, Paths.line(new Pose(0, cachedDistance),new Pose(0, -TARGET_DISTANCE)).constant(0)),
+                                lazy(()->follow(follower, Paths.line(new Pose(0, cachedDistance),new Pose(0, -TARGET_DISTANCE)).constant(Math.toRadians(90)))),
                                 instant(()-> cachedDistance = -TARGET_DISTANCE)
                         )
                 )
@@ -87,7 +91,7 @@ public class PollenShooterTuner extends OpMode {
         intake = new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotorSimple.Direction.FORWARD, ()-> Roller.INTAKE_POWER, ()-> Roller.INTAKE_POWER);
         transfer = new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotorSimple.Direction.REVERSE, ()-> Roller.TRANSFER_POWER_LOW, ()-> Roller.TRANSFER_POWER_HIGH);
         blocker = new ServoArm(hardwareMap.get(Servo.class,"pollen_blocker"), Servo.Direction.FORWARD, ()-> ServoArm.POLLEN_POS_UP, ()-> ServoArm.POLLEN_POS_DOWN);
-        Scheduler.schedule(followerCommand);
+        Scheduler.schedule(followerCommand.get());
     }
 
 
@@ -172,6 +176,6 @@ public class PollenShooterTuner extends OpMode {
 
     @Override
     public void stop() {
-        Scheduler.cancel(followerCommand);
+        Scheduler.reset();
     }
 }
