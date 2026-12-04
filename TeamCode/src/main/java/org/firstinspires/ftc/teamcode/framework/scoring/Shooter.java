@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 public class Shooter {
     public static double READY_VELOCITY_THRESHOLD = 200; // TODO: tune
     
-    public static double POLLEN_KV = 0.00057, POLLEN_KP = 0.003;
+    public static double POLLEN_KV = 0.00044, POLLEN_KP = 0.003;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;
     
     public static double POLLEN_HOOD_ORIGIN = 0.11, POLLEN_HOOD_RANGE = 0.44;

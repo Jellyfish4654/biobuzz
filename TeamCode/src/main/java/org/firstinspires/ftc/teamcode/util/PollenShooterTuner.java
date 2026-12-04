@@ -29,7 +29,7 @@ public class PollenShooterTuner extends OpMode {
     private ServoArm blocker;
     
     // Tune these
-    public static double KV = 0.00057, KP = 0.003;
+    public static double KV = 0.00044, KP = 0.003;
     public static double TARGET_VELOCITY = 0;
     public static double HOOD_POSITION = 0.11;
     public static double MANUAL_POWER = 0;

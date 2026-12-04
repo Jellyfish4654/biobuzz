@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 @Configurable
 public class BeamBreak {
-    public static long DEBOUNCE_NS = 10_000_000L; //TODO: Tune debounce time
+    public static long DEBOUNCE_NS = 50_000_000L; //TODO: Tune debounce time
 
     private final DigitalChannel digitalInput;
     

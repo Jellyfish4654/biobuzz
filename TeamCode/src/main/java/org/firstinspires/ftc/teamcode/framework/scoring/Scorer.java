@@ -110,13 +110,13 @@ public class Scorer {
     }
     
     public void intakeSustain() {
-        if (mode != Mode.SHOOT && Storage.balls < 4) {
+        if (mode != Mode.SHOOT /*&& Storage.balls < 4*/) {
             mode = Mode.INTAKE;
         }
     }
     
     public void shootStart() {
-        if (mode != Mode.SHOOT && Storage.balls > 0) {
+        if (mode != Mode.SHOOT /*&& Storage.balls > 0*/) {
             mode = Mode.PRESPIN;
             modeSwitchTime = System.currentTimeMillis();
         }
