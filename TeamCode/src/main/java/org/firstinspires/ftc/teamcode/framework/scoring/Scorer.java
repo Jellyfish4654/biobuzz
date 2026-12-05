@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.framework.Storage;
 public class Scorer {
     public static long SHOOT_MS = 2000L;
     public static long PRESPIN_MAX_MS = 5000L;
+    public static long INTAKE_DELAY = 500L;
     
     private final Roller intake;
     private final BeamBreak intakeSensor;
@@ -19,6 +20,7 @@ public class Scorer {
     
     private Mode mode = Mode.IDLE;
     private long modeSwitchTime = 0L;
+    private long intakeSwitchTime = 0L;
     
     public Scorer(
             Roller intake, BeamBreak intakeSensor, ServoArm flowerRamp,
@@ -59,6 +61,7 @@ public class Scorer {
 //                shooterNectar.off();
                 
                 mode = Mode.IDLE; // transient
+                intakeSwitchTime = System.currentTimeMillis();
                 break;
             }
             case PRESPIN: {
@@ -109,7 +112,7 @@ public class Scorer {
     }
     
     public void intakeSustain() {
-        if (mode != Mode.SHOOT /*&& Storage.balls < 4*/) {
+        if (mode != Mode.SHOOT && Storage.balls < 4 && (System.currentTimeMillis() - intakeSwitchTime > INTAKE_DELAY)) {
             mode = Mode.INTAKE;
         }
     }
