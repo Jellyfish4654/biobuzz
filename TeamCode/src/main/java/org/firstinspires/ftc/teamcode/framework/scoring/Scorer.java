@@ -7,8 +7,8 @@ import org.firstinspires.ftc.teamcode.framework.Storage;
 
 @Configurable
 public class Scorer {
-    public static long SHOOT_MS = 2000L;
-    public static long PRESPIN_MAX_MS = 5000L;
+    public static long SHOOT_MS = 1500L;
+    public static long PRESPIN_MAX_MS = 3000L;
     public static long INTAKE_DELAY = 500L;
     
     private final Roller intake;
