@@ -20,7 +20,7 @@ public class Scorer {
     
     private Mode mode = Mode.IDLE;
     private long modeSwitchTime = 0L;
-    private long intakeSwitchTime = 0L;
+    private long intakeReqTime = 0L;
     
     public Scorer(
             Roller intake, BeamBreak intakeSensor, ServoArm flowerRamp,
@@ -60,8 +60,9 @@ public class Scorer {
                 shooterPollen.off();
 //                shooterNectar.off();
                 
-                mode = Mode.IDLE; // transient
-                intakeSwitchTime = System.currentTimeMillis();
+                if (System.currentTimeMillis() - intakeReqTime > INTAKE_DELAY) {
+                    mode = Mode.IDLE; // transient
+                }
                 break;
             }
             case PRESPIN: {
@@ -112,8 +113,9 @@ public class Scorer {
     }
     
     public void intakeSustain() {
-        if (mode != Mode.SHOOT && Storage.balls < 4 && (System.currentTimeMillis() - intakeSwitchTime > INTAKE_DELAY)) {
+        if (mode != Mode.SHOOT /*&& Storage.balls < 4*/) {
             mode = Mode.INTAKE;
+            intakeReqTime = System.currentTimeMillis();
         }
     }
     
