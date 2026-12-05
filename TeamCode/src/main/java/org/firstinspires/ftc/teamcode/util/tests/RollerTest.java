@@ -12,8 +12,8 @@ public class RollerTest extends OnBotTest {
     DcMotor motorTransfer;
     @Override
     public void run() {
-        motorIntake = hardwareMap.get(DcMotor.class, "intake_motor");
-        motorTransfer = hardwareMap.get(DcMotor.class, "transfer_motor");
+        motorIntake = hardwareMap.get(DcMotor.class, "intake");
+        motorTransfer = hardwareMap.get(DcMotor.class, "transfer");
         Roller rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER, () -> Roller.INTAKE_POWER);
         Roller rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.FORWARD, () -> Roller.TRANSFER_POWER_LOW, () -> Roller.TRANSFER_POWER_HIGH);
 

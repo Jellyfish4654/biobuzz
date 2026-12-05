@@ -20,7 +20,8 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 @Configurable
 @Autonomous(name = "Red Garden", group = "1", preselectTeleOp = "JellyTele")
 public class RedGardenAuto extends BaseAuto {
-    public static double TIME_TO_PARK = 26; //TODO: tune this FOR ALL AUTOS
+    public static double TIME_TO_PARK = 26;
+    public static long INTAKE_TIMEOUT = 6000L;
     
     @Override
     protected PoseFactory allianceBasedSetup() {
@@ -29,34 +30,40 @@ public class RedGardenAuto extends BaseAuto {
     }
 
     @Override
-    protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90.0); }
+    protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90); }
 
     @Override
     protected int[] getTags() { return new int[] {34, 35, 36, 37}; }
 
     boolean shouldStop = false;
-
-    Pose gardenPose = poseFactory.of(9,8.7,270);
-    Pose gardenControlPose = poseFactory.of(10,15,260);
-    Pose flowerPose = poseFactory.of(13,46,180);
+    long intakeStartTime = 0L;
+    
+    Pose shootPose = poseFactory.of(31,24,56);
+    Pose gardenPose = poseFactory.of(8,13,270);
+    Pose gardenControlPose = poseFactory.of(20,50,0);
+    Pose flowerPose = poseFactory.of(11.5,47,181);
     Pose parkPose = poseFactory.of(10,91,0);
-
-    Path toGarden() {return Paths.curve(startPose(),gardenControlPose,gardenPose).linear(startPose(),gardenPose);}
-    Path toShootOne() {return Paths.line(gardenPose, startPose()).linear(gardenPose, startPose());}
-    Path toFlower() {return Paths.line(startPose(),flowerPose).linear(startPose(),flowerPose);}
-    Path toShootTwo() {return Paths.line(flowerPose, startPose()).linear(flowerPose, startPose());}
-    Path parkFromShoot() {return Paths.line(startPose(),parkPose).linear(startPose(),parkPose);}
+    Pose parkControlPose = poseFactory.of(18,20,0);
+    
+    Path toShootZero() {return Paths.line(startPose(),shootPose).linear(startPose(),shootPose);}
+    Path toGarden() {return Paths.curve(shootPose,gardenControlPose,gardenPose).linear(shootPose,gardenPose);}
+    Path toShootOne() {return Paths.curve(gardenPose, gardenControlPose, shootPose).linear(gardenPose, shootPose);}
+    Path toFlower() {return Paths.line(shootPose,flowerPose).linear(shootPose,flowerPose);}
+    Path toShootTwo() {return Paths.line(flowerPose, shootPose).linear(flowerPose, shootPose);}
+    Path parkFromShoot() {return Paths.curve(shootPose,parkControlPose,parkPose).linear(shootPose,parkPose);}
 
     @Override
     protected Command fullRoutine() {
         //CommandBuilder/.until could be used instead of waitUntil, but that's noah's prerogative -- this may be more readable.
         return sequential(
+            follow(follower,toShootZero()),
             instant(scorer::shootStart),
             waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
+            instant(()-> intakeStartTime = System.currentTimeMillis()),
             parallel(
                     follow(follower,toGarden()),
                     Groups.loop(instant(scorer::intakeSustain))
-            ).until(()-> Storage.balls >= 4),
+            ).until(()-> Storage.balls >= 4 || System.currentTimeMillis() - intakeStartTime > INTAKE_TIMEOUT),
             follow(follower, toShootOne()),
             instant(()->vision.start()),
             waitUntil(()->vision.areTagsVisible(getTags()) || getRuntime() >= TIME_TO_PARK),
@@ -67,11 +74,12 @@ public class RedGardenAuto extends BaseAuto {
             ),
             instant(vision::pause),
             waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
+            instant(()-> intakeStartTime = System.currentTimeMillis()),
             parallel(
                 follow(follower,toFlower()),
                 instant(scorer.flowerRamp::toggle), // TODO: switch this to on or off (for all AUTOS)
                 Groups.loop(instant(scorer::intakeSustain))
-            ).until(()-> Storage.balls >= 4),
+            ).until(()-> Storage.balls >= 4 || System.currentTimeMillis() - intakeStartTime > INTAKE_TIMEOUT),
             follow(follower,toShootTwo()),
             instant(()->vision.start()),
             waitUntil(()-> vision.areTagsVisible(getTags()) || getRuntime() >= TIME_TO_PARK),
