@@ -39,13 +39,19 @@ public class RedFlowerAuto extends BaseAuto {
     boolean shouldStop = false;
     
     Pose shootPose = poseFactory.of(58,125,270);
-    Pose flowerPose = poseFactory.of(46,128,90);
-    Pose flowerControlPose = poseFactory.of(48,80,0);
+    Pose flowerPose = poseFactory.of(46.5,128,90);
+    Pose turnPose = poseFactory.of(46.5,116,0);
     Pose parkPose = poseFactory.of(12,116,0);
 
     Path toShootOne() {return Paths.line(startPose(),shootPose).linear(startPose(),shootPose);}
-    Path toFlower() {return Paths.curve(startPose(),flowerControlPose,flowerPose).linear(startPose(),flowerPose);}
-    Path toShootTwo() {return Paths.curve(flowerPose,flowerControlPose,shootPose).linear(flowerPose,shootPose);}
+    Path toFlower() { return Paths.path(
+            Paths.line(shootPose, turnPose).linear(shootPose, flowerPose),
+            Paths.line(turnPose, flowerPose).constant(flowerPose)
+    );}
+    Path toShootTwo() { return Paths.path(
+            Paths.line(flowerPose, turnPose).constant(flowerPose),
+            Paths.line(turnPose, shootPose).linear(flowerPose, shootPose)
+    );}
     Path parkFromShoot() {return Paths.line(shootPose,parkPose).linear(shootPose,parkPose);}
 
     @Override
@@ -63,7 +69,7 @@ public class RedFlowerAuto extends BaseAuto {
                 waitUntil(()-> scorer.mode()== Scorer.Mode.IDLE),
                 parallel(
                         follow(follower,toFlower()),
-                        instant(scorer.flowerRamp::toggle),
+                        instant(scorer.flowerRamp::down),
                         Groups.loop(instant(scorer::intakeSustain))
                 ).until(()-> Storage.balls >= 4),
                 follow(follower, toShootTwo()),
