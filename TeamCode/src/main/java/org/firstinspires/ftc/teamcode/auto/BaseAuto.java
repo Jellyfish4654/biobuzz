@@ -47,7 +47,7 @@ public abstract class BaseAuto extends BaseOpMode {
             if (Scheduler.isScheduled(routine)) {
                 telemetry.addLine("\n<b><font color='red'>ERROR: Ivy routine scheduled, not running</font></b>");
             } else {
-                requestOpModeStop();
+//                requestOpModeStop();
             }
         }
         

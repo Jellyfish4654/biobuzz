@@ -22,7 +22,8 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 @Configurable
 @Autonomous(name = "Red Flower", group = "1", preselectTeleOp = "JellyTele")
 public class RedFlowerAuto extends BaseAuto {
-    public static double TIME_TO_PARK = 26;
+    public static long TIME_TO_PARK = 26L;
+    public static long INTAKE_TIMEOUT = 5000L;
     
     @Override
     protected PoseFactory allianceBasedSetup() {
@@ -37,13 +38,15 @@ public class RedFlowerAuto extends BaseAuto {
     protected int[] getTags() { return new int[] {30, 31, 32, 33}; }
 
     boolean shouldStop = false;
+    long intakeStartTime = 0L;
     
-    Pose shootPose = poseFactory.of(58,125,270);
-    Pose flowerPose = poseFactory.of(46.5,128,90);
+    Pose shootControlPose = poseFactory.of(59,116,0);
+    Pose shootPose = poseFactory.of(40,122,302);
+    Pose flowerPose = poseFactory.of(46.5,126,90);
     Pose turnPose = poseFactory.of(46.5,116,0);
     Pose parkPose = poseFactory.of(12,116,0);
 
-    Path toShootOne() {return Paths.line(startPose(),shootPose).linear(startPose(),shootPose);}
+    Path toShootOne() {return Paths.curve(startPose(),shootControlPose, shootPose).linear(startPose(),shootPose);}
     Path toFlower() { return Paths.path(
             Paths.line(shootPose, turnPose).linear(shootPose, flowerPose),
             Paths.line(turnPose, flowerPose).constant(flowerPose)
@@ -67,11 +70,12 @@ public class RedFlowerAuto extends BaseAuto {
                 ),
                 instant(vision::pause),
                 waitUntil(()-> scorer.mode()== Scorer.Mode.IDLE),
+                instant(()-> intakeStartTime = System.currentTimeMillis()),
                 parallel(
                         follow(follower,toFlower()),
                         instant(scorer.flowerRamp::down),
                         Groups.loop(instant(scorer::intakeSustain))
-                ).until(()-> Storage.balls >= 4),
+                ).until(()-> Storage.balls >= 4 || System.currentTimeMillis() - intakeStartTime > INTAKE_TIMEOUT),
                 follow(follower, toShootTwo()),
                 instant(()->vision.start()),
                 waitUntil(()->vision.areTagsVisible(getTags()) || getRuntime() >= TIME_TO_PARK), // TODO: this wait should be redundant, ask Jamie
