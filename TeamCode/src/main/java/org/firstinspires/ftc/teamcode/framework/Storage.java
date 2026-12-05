@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.framework;
 import com.pedropathing.math.Pose;
 
 public class Storage {
-    public static final Pose DEFAULT_POSE = Pose.zero();
+    public static final Pose DEFAULT_POSE = new Pose(59, 134, Math.toRadians(270));
     public static Pose poseBackup = DEFAULT_POSE;
     
     public static double balls = 0;

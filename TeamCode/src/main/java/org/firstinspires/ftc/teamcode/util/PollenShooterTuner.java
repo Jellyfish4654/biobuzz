@@ -44,9 +44,9 @@ public class PollenShooterTuner extends OpMode {
     private ServoArm blocker;
     
     // Tune these
-    public static double KV = 0.00044, KP = 0.003;
+    public static double KV = 0.00046, KP = 0.003;
     public static double TARGET_VELOCITY = 0;
-    public static double HOOD_POSITION = 0.11;
+    public static double HOOD_POSITION = 0.16;
     public static double MANUAL_POWER = 0;
 
     public static double TARGET_DISTANCE = 0;
@@ -72,7 +72,10 @@ public class PollenShooterTuner extends OpMode {
                         Commands.waitUntil(()->cachedDistance!=-TARGET_DISTANCE),
                         Groups.sequential(
                                 lazy(()->follow(follower, Paths.line(new Pose(0, cachedDistance),new Pose(0, -TARGET_DISTANCE)).constant(Math.toRadians(90)))),
-                                instant(()-> cachedDistance = -TARGET_DISTANCE)
+                                instant(()-> {
+                                    cachedDistance = -TARGET_DISTANCE;
+                                    follower.stop();
+                                })
                         )
                 )
         );

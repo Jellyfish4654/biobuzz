@@ -67,7 +67,7 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.018571804146516203));
                 c.brake.set(Controller.proportionalFeedforward(0.01578603352453877));
                 
-                c.headingFeedback.set(Controller.proportional(3)); // AutoTune shaky: 8.028188607936693
+                c.headingFeedback.set(Controller.proportional(1.5)); // AutoTune shaky: 8.028188607936693
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.048859138953483754, 0.004783203386449967));
                 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.08263207773542736, 0.05359322546035974));
@@ -77,6 +77,8 @@ public class Constants {
                 c.maxAchievableStrafeVelocity.set(46.884503414609085);
                 c.naturalForwardDeceleration.set(52.80995152165223);
                 c.naturalStrafeDeceleration.set(94.45229084703203);
+                
+                c.brakeAggression.set(0.95);
     });
 
     public static Follower createFollower(HardwareMap hardwareMap) {

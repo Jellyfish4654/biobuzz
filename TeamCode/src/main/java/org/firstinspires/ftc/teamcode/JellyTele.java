@@ -77,14 +77,14 @@ public class JellyTele extends BaseOpMode {
         telemetry.addData("\tTurn", "%.2f", controls.driveTurn());
         
         // aim assistance TODO: test this
-        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT) {
-            Pose robotPose = follower.pose();
-            double distX = Storage.targetCell(robotPose).x() - robotPose.x();
-            double distY = Storage.targetCell(robotPose).y() - robotPose.y();
-            double targetHeading = Math.atan2(distY, distX);
-            
-            powers = headingLock(Constants.foresightConfig, follower, powers, targetHeading, AIM_ASSISTANCE_STRENGTH);
-        }
+//        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT) {
+//            Pose robotPose = follower.pose();
+//            double distX = Storage.targetCell(robotPose).x() - robotPose.x();
+//            double distY = Storage.targetCell(robotPose).y() - robotPose.y();
+//            double targetHeading = Math.atan2(distY, distX);
+//
+//            powers = headingLock(Constants.foresightConfig, follower, powers, targetHeading, AIM_ASSISTANCE_STRENGTH);
+//        }
         
         if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT || controls.driveHoldOverride()) {
             ManualDrive.driveOrHold(follower, powers, 0, HOLD_START_VELOCITY);

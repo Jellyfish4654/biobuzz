@@ -10,12 +10,12 @@ import java.util.function.Supplier;
 
 @Configurable
 public class Shooter {
-    public static double READY_VELOCITY_THRESHOLD = 200; // TODO: tune
+    public static double READY_VELOCITY_THRESHOLD = 100; // TODO: tune
     
-    public static double POLLEN_KV = 0.00044, POLLEN_KP = 0.003;
+    public static double POLLEN_KV = 0.00046, POLLEN_KP = 0.003;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;
     
-    public static double POLLEN_HOOD_ORIGIN = 0.11, POLLEN_HOOD_RANGE = 0.44;
+    public static double POLLEN_HOOD_ORIGIN = 0.16, POLLEN_HOOD_RANGE = 0.44;
     public static double NECTAR_HOOD_ORIGIN = 0.14, NECTAR_HOOD_RANGE = 0.45;
     
     private final Controller velocityController;
@@ -26,6 +26,7 @@ public class Shooter {
     
     private double cachedMotorPower = 0;
     private double cachedHoodPos = 0;
+    public double reactive;
     
     public Shooter(
             DcMotorEx motor, DcMotorEx.Direction motorDirection, DoubleSupplier kV, Supplier<Double> kP,
@@ -65,14 +66,23 @@ public class Shooter {
     }
     
     private double calcTargetVelocity(double distance) {
-        return 0; // temp
+        return 1050.22902 * Math.pow(distance, 0.120887);
+    }
+    
+    private double calcHoodPos(double distance, double velocityDeficit) {
+        double regression = -0.468913 + (0.138768 * Math.log(distance));
+        //reactive = 1.94474 * Math.sin(0.00523607 * (velocityDeficit) + 0.540084) - 1.0;
+        reactive = 0.00001 * Math.pow(velocityDeficit, 2); //0.000007
+        return regression - reactive;
     }
     
     public void on(double distance) {
-        // Regression for velocity and hood angle thingy
+        double actualVelocity  = motor.getVelocity();
+        
         double targetVel = calcTargetVelocity(distance);
-        // Hood angle offset based on velocity error (and distance?)
-        ensureMotorPower(velocityController.calculate(targetVel, targetVel - motor.getVelocity()));
+        ensureMotorPower(velocityController.calculate(targetVel, targetVel - actualVelocity));
+        
+        ensureHoodPos(calcHoodPos(distance, targetVel - actualVelocity));
     }
     
     public void off() {
@@ -81,6 +91,18 @@ public class Shooter {
     
     public boolean isReady(double distance) {
         return isOn() && Math.abs(calcTargetVelocity(distance) - motor.getVelocity()) < READY_VELOCITY_THRESHOLD;
+    }
+    
+    public double getVelocity() {
+        return motor.getVelocity();
+    }
+    
+    public double getMotorPower() {
+        return cachedMotorPower;
+    }
+    
+    public double getHoodPos(double distance) {
+        return cachedHoodPos;
     }
     
     public boolean isOn() {

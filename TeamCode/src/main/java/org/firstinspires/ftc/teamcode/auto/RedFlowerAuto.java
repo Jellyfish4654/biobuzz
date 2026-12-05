@@ -40,7 +40,7 @@ public class RedFlowerAuto extends BaseAuto {
     
     Pose shootPose = poseFactory.of(58,125,270);
     Pose flowerPose = poseFactory.of(46,128,90);
-    Pose flowerControlPose = poseFactory.of(48,117,0);
+    Pose flowerControlPose = poseFactory.of(48,80,0);
     Pose parkPose = poseFactory.of(12,116,0);
 
     Path toShootOne() {return Paths.line(startPose(),shootPose).linear(startPose(),shootPose);}

@@ -91,6 +91,12 @@ public abstract class BaseOpMode extends OpMode {
         telemetry.addData("\tMode", scorer.mode());
         telemetry.addData("\tBalls", Storage.balls);
         telemetry.addData("\tFlower Ramp Down", scorer.flowerRamp.isDown());
+        telemetry.addData("\tDistance to Hive", follower.pose().distance(Storage.targetCell(follower.pose())));
+        telemetry.addData("\tPollen Hood", scorer.shooterPollen.getMotorPower());
+        telemetry.addData("\tPollen Reactive", scorer.shooterPollen.reactive);
+        telemetry.addData("\tPollen Velocity", scorer.shooterPollen.getVelocity());
+        telemetry.addData("\tPollen Target", 1700);
+        telemetry.addData("\tPollen Power", scorer.shooterPollen.getMotorPower());
         
         // TODO: determine how much of this is useful
         telemetry.addLine("\n<b>Follower:</b>");
@@ -102,13 +108,13 @@ public abstract class BaseOpMode extends OpMode {
 //        telemetry.addLine("\t" + follower.twist());
         
         
-        if (follower.isBusy()) {
-            telemetry.addData("\t\tTarget Pose", follower.poseAt(1));
-            if (follower.following()) {
-                telemetry.addData("\t\tPath Index", follower.pathIndex());
-                telemetry.addData("\t\tPath Completion", "%.4f", follower.completion());
-            }
-        }
+//        if (follower.isBusy()) {
+//            telemetry.addData("\t\tTarget Pose", follower.poseAt(1));
+//            if (follower.following()) {
+//                telemetry.addData("\t\tPath Index", follower.pathIndex());
+//                telemetry.addData("\t\tPath Completion", "%.4f", follower.completion());
+//            }
+//        }
         
         utilityTelemetry();
     }

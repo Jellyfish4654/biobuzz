@@ -7,16 +7,15 @@ import org.firstinspires.ftc.teamcode.framework.Storage;
 
 @Configurable
 public class Scorer {
-    public static long SHOOT_MS = 1000L;
+    public static long SHOOT_MS = 2000L;
     public static long PRESPIN_MAX_MS = 5000L;
     
     private final Roller intake;
     private final BeamBreak intakeSensor;
     public final ServoArm flowerRamp; // only directly accessed by OpModes
     private final Roller transfer;
-    private final ServoArm blockerNectar;
-    private final ServoArm blockerPollen;
-    private final Shooter shooterPollen, shooterNectar; // TODO: work on shooter, servo blockers
+    private final ServoArm blockerNectar, blockerPollen;
+    public final Shooter shooterPollen, shooterNectar; // TODO: work on shooter, servo blockers
     
     private Mode mode = Mode.IDLE;
     private long modeSwitchTime = 0L;
@@ -65,7 +64,7 @@ public class Scorer {
             case PRESPIN: {
                 double shootDist = robotPose.distance(Storage.targetCell(robotPose));
                 if (
-                        !(shooterPollen.isReady(shootDist) && shooterNectar.isReady(shootDist))
+                        !(shooterPollen.isReady(shootDist) /*&& shooterNectar.isReady(shootDist)*/)
                         && System.currentTimeMillis() - modeSwitchTime < PRESPIN_MAX_MS
                 ) {
                     intake.off();
