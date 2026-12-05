@@ -32,6 +32,10 @@ public abstract class BaseOpMode extends OpMode {
     // TODO: make sure nothing moves during auto → teleop transition
     @Override
     public void init() { // runs before extended
+        if (Storage.alliance == null) {
+            Storage.alliance = Storage.Alliance.UNKNOWN;
+        }
+        
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
@@ -95,7 +99,7 @@ public abstract class BaseOpMode extends OpMode {
         telemetry.addData("\tPollen Hood", scorer.shooterPollen.getMotorPower());
         telemetry.addData("\tPollen Reactive", scorer.shooterPollen.reactive);
         telemetry.addData("\tPollen Velocity", scorer.shooterPollen.getVelocity());
-        telemetry.addData("\tPollen Target", 1700);
+        telemetry.addData("\tPollen Target", scorer.shooterPollen.calcTargetVelocity(follower.pose().distance(Storage.targetCell(follower.pose()))));
         telemetry.addData("\tPollen Power", scorer.shooterPollen.getMotorPower());
         
         // TODO: determine how much of this is useful

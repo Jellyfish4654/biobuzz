@@ -65,7 +65,7 @@ public class Shooter {
         }
     }
     
-    private double calcTargetVelocity(double distance) {
+    public double calcTargetVelocity(double distance) {
         return 1050.22902 * Math.pow(distance, 0.120887);
     }
     

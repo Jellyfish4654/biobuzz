@@ -41,7 +41,8 @@ public class DriveTest extends OnBotTest {
                         follow(follower, Paths.line(pose3,pose4).linear(pose3,pose4)),
                         instant(()->telemetry.setProgress(75)),
                         follow(follower, Paths.line(pose4,pose5).linear(pose4,pose5)),
-                        instant(()->telemetry.setProgress(100))
+                        instant(()->telemetry.setProgress(100)),
+                        instant(()->follower.stop())
                 ),
                 Groups.sequential(
                         waitMs(timeOutMS),

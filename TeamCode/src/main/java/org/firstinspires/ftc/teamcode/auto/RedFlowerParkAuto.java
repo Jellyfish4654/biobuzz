@@ -27,13 +27,14 @@ public class RedFlowerParkAuto extends BaseAuto{
 
     @Override
     protected int[] getTags() { return new int[] {30, 31, 32, 33}; }
+    
+    Pose controlPose = poseFactory.of(59,116,0);
+    Pose parkPose = poseFactory.of(14,116,0);
 
-    Pose parkPose = poseFactory.of(12,116,0);
-
-    Path park() {return Paths.line(startPose(),parkPose);}
+    Path park() {return Paths.curve(startPose(),controlPose,parkPose).linear(startPose(), parkPose);}
 
     @Override
     protected Command fullRoutine() {
-        return sequential (follow(follower,park()));
+        return follow(follower,park());
     }
 }

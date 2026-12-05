@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.framework;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 
+@Configurable
 public class Storage {
     public static final Pose DEFAULT_POSE = new Pose(59, 134, Math.toRadians(270));
     public static Pose poseBackup = DEFAULT_POSE;
