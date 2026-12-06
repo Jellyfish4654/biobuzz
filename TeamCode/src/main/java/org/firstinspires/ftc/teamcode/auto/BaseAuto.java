@@ -12,13 +12,13 @@ import org.firstinspires.ftc.teamcode.framework.Vision;
 public abstract class BaseAuto extends BaseOpMode {
     // TODO: figure out the cleanest way to do this
     protected abstract PoseFactory allianceBasedSetup();
-    protected abstract Pose startPose();
-    protected abstract Command fullRoutine();
-    
-    private Command routine;
-    //vision is only here because we don't need it (as of now) in teleop
-    protected Vision vision;
     protected final PoseFactory poseFactory = allianceBasedSetup();
+    
+    protected abstract Pose startPose();
+    protected abstract Command routine();
+    
+    private Command builtRoutine;
+    protected Vision vision; // only used in auto
     
     @Override
     public void init() {
@@ -30,21 +30,21 @@ public abstract class BaseAuto extends BaseOpMode {
         follower.update();
         
         Scheduler.reset();
-        routine = fullRoutine();
+        builtRoutine = routine();
     }
     
     @Override
     public void start() {
         super.start();
         
-        Scheduler.schedule(routine);
+        Scheduler.schedule(builtRoutine);
     }
     
     @Override
     public void loop() {
         Scheduler.execute();
-        if (!Scheduler.isRunning(routine)) {
-            if (Scheduler.isScheduled(routine)) {
+        if (!Scheduler.isRunning(builtRoutine)) {
+            if (Scheduler.isScheduled(builtRoutine)) {
                 telemetry.addLine("\n<b><font color='red'>ERROR: Ivy routine scheduled, not running</font></b>");
             } else {
                 telemetry.addLine("\n<b><font color='green'>ROUTINE FINISHED</font></b>");
@@ -58,7 +58,7 @@ public abstract class BaseAuto extends BaseOpMode {
     public void stop() {
         super.stop();
         
-        Scheduler.cancel(routine);
+        Scheduler.cancel(builtRoutine);
         Scheduler.reset();
     }
 }

@@ -52,7 +52,7 @@ public class RedGardenAuto extends BaseAuto {
     Path parkFromShoot() {return Paths.curve(shootPose,parkControlPose,parkPose).linear(shootPose,parkPose);}
 
     @Override
-    protected Command fullRoutine() {
+    protected Command routine() {
         //CommandBuilder/.until could be used instead of waitUntil, but that's noah's prerogative -- this may be more readable.
         return sequential(
             follow(follower,toShootZero()),

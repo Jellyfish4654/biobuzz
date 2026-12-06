@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 @Configurable
 public class ControlMap {
+    // TODO: add failsafe override buttons for things like shooting distance (controller 2?)
     public static double DEADBAND = 0.02; // sticks and triggers
     public static double PRECISION_MULTIPLIER_COARSE = 1.0 / 2;
     public static double PRECISION_MULTIPLIER_FINE = 1.0 / 3;

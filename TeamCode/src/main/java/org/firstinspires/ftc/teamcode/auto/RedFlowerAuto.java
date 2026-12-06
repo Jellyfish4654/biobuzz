@@ -57,7 +57,7 @@ public class RedFlowerAuto extends BaseAuto {
     Path parkFromShoot() {return Paths.line(shootPose,parkPose).linear(shootPose,parkPose);}
 
     @Override
-    protected Command fullRoutine() {
+    protected Command routine() {
         return sequential (
                 follow(follower,toShootOne()),
                 instant(()->vision.start()),

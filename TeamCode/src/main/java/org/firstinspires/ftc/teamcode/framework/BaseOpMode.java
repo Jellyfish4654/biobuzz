@@ -112,7 +112,7 @@ public abstract class BaseOpMode extends OpMode {
 //        telemetry.addLine("\t" + follower.twist());
         
         
-//        if (follower.isBusy()) {
+//        if (follower.isBusy()) { // TODO: figure out why this has an error
 //            telemetry.addData("\t\tTarget Pose", follower.poseAt(1));
 //            if (follower.following()) {
 //                telemetry.addData("\t\tPath Index", follower.pathIndex());

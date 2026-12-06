@@ -54,7 +54,7 @@ public class RedSoloAuto extends BaseAuto {
     Path parkFromShoot2() {return Paths.line(hive2Pose,parkPose).linear(hive2Pose,parkPose);} //other hive
 
     @Override
-    protected Command fullRoutine() {
+    protected Command routine() {
         return sequential(
                 instant(scorer::shootStart),
                 waitUntil(()-> scorer.mode()== Scorer.Mode.IDLE),

@@ -76,7 +76,7 @@ public class JellyTele extends BaseOpMode {
         telemetry.addData("\tLeft", "%.2f", controls.driveLeft());
         telemetry.addData("\tTurn", "%.2f", controls.driveTurn());
         
-        // aim assistance TODO: test this
+        // aim assistance TODO: get the aiming to work correctly
 //        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT) {
 //            Pose robotPose = follower.pose();
 //            double distX = Storage.targetCell(robotPose).x() - robotPose.x();

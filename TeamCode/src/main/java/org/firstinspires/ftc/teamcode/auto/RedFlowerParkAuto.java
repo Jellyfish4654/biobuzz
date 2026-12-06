@@ -31,7 +31,7 @@ public class RedFlowerParkAuto extends BaseAuto {
     Path park() {return Paths.curve(startPose(),controlPose,parkPose).linear(startPose(), parkPose);}
 
     @Override
-    protected Command fullRoutine() {
+    protected Command routine() {
         return follow(follower,park());
     }
 }
