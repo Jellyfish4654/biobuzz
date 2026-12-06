@@ -31,8 +31,7 @@ public class RedGardenAuto extends BaseAuto {
 
     @Override
     protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90); }
-
-    @Override
+    
     protected int[] getTags() { return new int[] {34, 35, 36, 37}; }
 
     boolean shouldStop = false;

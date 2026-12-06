@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.framework.Storage;
 
 @Configurable
 @Autonomous(name = "Red Flower Park", group = "1", preselectTeleOp = "JellyTele")
-public class RedFlowerParkAuto extends BaseAuto{
+public class RedFlowerParkAuto extends BaseAuto {
     @Override
     protected PoseFactory allianceBasedSetup() {
         Storage.alliance = Storage.Alliance.RED;
@@ -24,9 +24,6 @@ public class RedFlowerParkAuto extends BaseAuto{
 
     @Override
     protected Pose startPose() { return poseFactory.of(59, 132.5, 270); }
-
-    @Override
-    protected int[] getTags() { return new int[] {30, 31, 32, 33}; }
     
     Pose controlPose = poseFactory.of(59,116,0);
     Pose parkPose = poseFactory.of(14,116,0);

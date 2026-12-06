@@ -30,9 +30,6 @@ public class RedGardenParkAuto extends BaseAuto{
 
     @Override
     protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90.0); }
-
-    @Override
-    protected int[] getTags() { return new int[] {34, 35, 36, 37}; }
     
     Pose controlPose = poseFactory.of(30,20,0);
     Pose parkPose = poseFactory.of(14,94,0);

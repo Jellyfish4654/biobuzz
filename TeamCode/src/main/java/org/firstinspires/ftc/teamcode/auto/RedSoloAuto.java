@@ -34,9 +34,6 @@ public class RedSoloAuto extends BaseAuto {
     //same as GardenRedAuto position but we can adjust
     protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90.0); }
 
-    @Override
-    protected int[] getTags() { return new int[] {}; /*this is not necessary cuz no LL scanning here :)*/ }
-
     boolean shouldStop = false;
 
     Pose gardenPose = poseFactory.of(9,8.7,270);

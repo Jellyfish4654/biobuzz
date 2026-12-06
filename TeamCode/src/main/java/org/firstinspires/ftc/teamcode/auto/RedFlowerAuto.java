@@ -34,7 +34,6 @@ public class RedFlowerAuto extends BaseAuto {
     @Override
     protected Pose startPose() { return poseFactory.of(59, 132.5, 270); }
     
-    @Override
     protected int[] getTags() { return new int[] {30, 31, 32, 33}; }
 
     boolean shouldStop = false;

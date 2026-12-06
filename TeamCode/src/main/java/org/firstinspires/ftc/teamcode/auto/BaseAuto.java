@@ -14,7 +14,7 @@ public abstract class BaseAuto extends BaseOpMode {
     protected abstract PoseFactory allianceBasedSetup();
     protected abstract Pose startPose();
     protected abstract Command fullRoutine();
-    protected abstract int[] getTags();
+    
     private Command routine;
     //vision is only here because we don't need it (as of now) in teleop
     protected Vision vision;
@@ -47,7 +47,7 @@ public abstract class BaseAuto extends BaseOpMode {
             if (Scheduler.isScheduled(routine)) {
                 telemetry.addLine("\n<b><font color='red'>ERROR: Ivy routine scheduled, not running</font></b>");
             } else {
-//                requestOpModeStop();
+                telemetry.addLine("\n<b><font color='green'>ROUTINE FINISHED</font></b>");
             }
         }
         
