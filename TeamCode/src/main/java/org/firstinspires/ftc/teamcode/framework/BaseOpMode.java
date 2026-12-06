@@ -7,7 +7,6 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -81,7 +80,7 @@ public abstract class BaseOpMode extends OpMode {
     @Override
     public void start() { // runs before extended
         resetRuntime();
-        alertedEndgame = false;
+        alertEndgame = true;
         scorer.flowerRamp.up();
     }
     
@@ -134,7 +133,7 @@ public abstract class BaseOpMode extends OpMode {
     }
     
     private long prevLoopNanoTime = 0L;
-    private boolean alertedEndgame = false;
+    private boolean alertEndgame = false; // prevents rumble during init_loop -- is reset on start
     protected void utilityTelemetry() {
         telemetry.addLine("\n<b>Utility:</b>");
         telemetry.addData("\tAlliance", Storage.alliance);
@@ -150,8 +149,8 @@ public abstract class BaseOpMode extends OpMode {
         
         // runtime and alerts
         telemetry.addData("\tRuntime", (int) getRuntime());
-        if (getRuntime() >= 110 && !alertedEndgame) {
-            alertedEndgame = true;
+        if (getRuntime() >= 110 && alertEndgame) {
+            alertEndgame = false;
             controls.megaRumble();
         }
         
