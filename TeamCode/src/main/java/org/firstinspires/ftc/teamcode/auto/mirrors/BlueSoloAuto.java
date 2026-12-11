@@ -15,7 +15,4 @@ public class BlueSoloAuto extends RedSoloAuto {
         Storage.alliance = Storage.Alliance.BLUE;
         return PoseFactory.degrees().rotateAround(70.75,70.75,180);
     }
-
-    @Override
-    protected int[] getTags() { return new int[] {42, 43, 44, 45}; }
 }
