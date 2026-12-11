@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.auto.RedGardenAuto;
 import org.firstinspires.ftc.teamcode.framework.Storage;
+import org.firstinspires.ftc.teamcode.framework.Vision;
 
 @Configurable
 @Autonomous(name = "Blue Garden", group = "2", preselectTeleOp = "JellyTele")
@@ -17,5 +18,5 @@ public class BlueGardenAuto extends RedGardenAuto {
     }
 
     @Override
-    protected int[] getTags() { return new int[] {42, 43, 44, 45}; }
+    protected int[] getTags() { return Vision.TAGS_BLUE_SCORING_GARDEN; }
 }

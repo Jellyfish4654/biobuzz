@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.auto.RedFlowerAuto;
 import org.firstinspires.ftc.teamcode.framework.Storage;
+import org.firstinspires.ftc.teamcode.framework.Vision;
 
 @Configurable
 @Autonomous(name = "Blue Flower", group = "2", preselectTeleOp = "JellyTele")
@@ -17,5 +18,5 @@ public class BlueFlowerAuto extends RedFlowerAuto {
     }
 
     @Override
-    protected int[] getTags() { return new int[] {38, 39, 40, 41}; }
+    protected int[] getTags() { return Vision.TAGS_BLUE_AUDIENCE_FLOWER; }
 }

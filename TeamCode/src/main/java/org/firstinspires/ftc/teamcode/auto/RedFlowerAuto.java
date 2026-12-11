@@ -17,6 +17,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.framework.Storage;
+import org.firstinspires.ftc.teamcode.framework.Vision;
 import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 
 @Configurable
@@ -34,7 +35,7 @@ public class RedFlowerAuto extends BaseAuto {
     @Override
     protected Pose startPose() { return poseFactory.of(59, 132.5, 270); }
     
-    protected int[] getTags() { return new int[] {30, 31, 32, 33}; }
+    protected int[] getTags() { return Vision.TAGS_RED_SCORING_FLOWER; }
 
     boolean shouldStop = false;
     long intakeStartTime = 0L;
