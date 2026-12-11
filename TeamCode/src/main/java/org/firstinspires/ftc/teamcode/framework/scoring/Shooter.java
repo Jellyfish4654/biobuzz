@@ -10,7 +10,8 @@ import java.util.function.Supplier;
 
 @Configurable
 public class Shooter {
-    public static double READY_VELOCITY_THRESHOLD = 100; // TODO: tune
+    // TODO: retune, esp after target poses changed
+    public static double READY_VELOCITY_THRESHOLD = 100;
     
     public static double POLLEN_KV = 0.00046, POLLEN_KP = 0.003;
     public static double NECTAR_KV = 0, NECTAR_KP = 0;

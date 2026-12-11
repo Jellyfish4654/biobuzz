@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 @TeleOp(name = "JellyTele")
 public class JellyTele extends BaseOpMode {
     public static double HOLD_START_VELOCITY = 0.2;
-    public static double AIM_ASSISTANCE_STRENGTH = 0.5;
+    public static double AIM_ASSISTANCE_STRENGTH = 1;
     
     @Override
     public void init() {
@@ -77,14 +77,14 @@ public class JellyTele extends BaseOpMode {
         telemetry.addData("\tTurn", "%.2f", controls.driveTurn());
         
         // aim assistance TODO: get the aiming to work correctly
-//        if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT) {
-//            Pose robotPose = follower.pose();
-//            double distX = Storage.targetCell(robotPose).x() - robotPose.x();
-//            double distY = Storage.targetCell(robotPose).y() - robotPose.y();
-//            double targetHeading = Math.atan2(distY, distX);
-//
-//            powers = headingLock(Constants.foresightConfig, follower, powers, targetHeading, AIM_ASSISTANCE_STRENGTH);
-//        }
+        if (controls.driveAutoAim() /*scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT*/) {
+            Pose robotPose = follower.pose();
+            double distX = Storage.targetCell(robotPose).x() - robotPose.x();
+            double distY = Storage.targetCell(robotPose).y() - robotPose.y();
+            double targetHeading = Math.atan2(distY, distX);
+
+            powers = headingLock(Constants.foresightConfig, follower, powers, targetHeading, AIM_ASSISTANCE_STRENGTH);
+        }
         
         if (scorer.mode() == Scorer.Mode.PRESPIN || scorer.mode() == Scorer.Mode.SHOOT || controls.driveHoldOverride()) {
             ManualDrive.driveOrHold(follower, powers, 0, HOLD_START_VELOCITY);

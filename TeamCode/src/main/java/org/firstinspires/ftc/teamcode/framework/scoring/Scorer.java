@@ -66,7 +66,7 @@ public class Scorer {
                 break;
             }
             case PRESPIN: {
-                double shootDist = robotPose.distance(Storage.targetCell(robotPose));
+                double shootDist = Storage.targetCellDist(robotPose);
                 if (
                         !(shooterPollen.isReady(shootDist) /*&& shooterNectar.isReady(shootDist)*/)
                         && System.currentTimeMillis() - modeSwitchTime < PRESPIN_MAX_MS
@@ -85,7 +85,7 @@ public class Scorer {
             }
             case SHOOT: {
                 if (System.currentTimeMillis() - modeSwitchTime < SHOOT_MS) {
-                    double shootDist = robotPose.distance(Storage.targetCell(robotPose));
+                    double shootDist = Storage.targetCellDist(robotPose);
                     intake.onHigh();
                     transfer.onHigh();
                     blockerPollen.up();

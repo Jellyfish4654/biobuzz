@@ -40,8 +40,11 @@ public class ControlMap {
     public boolean driveModePressed() {
         return gamepad1.psWasPressed() || gamepad2.psWasPressed();
     }
+    public boolean driveAutoAim() {
+        return gamepad1.square || gamepad2.square;
+    }
     public boolean driveHoldOverride() {
-        return gamepad1.dpad_up || gamepad2.dpad_up;
+        return gamepad1.circle || gamepad2.circle;
     }
 
     public boolean shoot(){

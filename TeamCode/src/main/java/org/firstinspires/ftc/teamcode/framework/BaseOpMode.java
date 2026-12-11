@@ -94,11 +94,11 @@ public abstract class BaseOpMode extends OpMode {
         telemetry.addData("\tMode", scorer.mode());
         telemetry.addData("\tBalls", Storage.balls);
         telemetry.addData("\tFlower Ramp Down", scorer.flowerRamp.isDown());
-        telemetry.addData("\tDistance to Hive", follower.pose().distance(Storage.targetCell(follower.pose())));
+        telemetry.addData("\tDistance to Hive", Storage.targetCellDist(follower.pose()));
         telemetry.addData("\tPollen Hood", scorer.shooterPollen.getMotorPower());
         telemetry.addData("\tPollen Reactive", scorer.shooterPollen.reactive);
         telemetry.addData("\tPollen Velocity", scorer.shooterPollen.getVelocity());
-        telemetry.addData("\tPollen Target", scorer.shooterPollen.calcTargetVelocity(follower.pose().distance(Storage.targetCell(follower.pose()))));
+        telemetry.addData("\tPollen Target", scorer.shooterPollen.calcTargetVelocity(Storage.targetCellDist(follower.pose())));
         telemetry.addData("\tPollen Power", scorer.shooterPollen.getMotorPower());
         
         // TODO: determine how much of this is useful
