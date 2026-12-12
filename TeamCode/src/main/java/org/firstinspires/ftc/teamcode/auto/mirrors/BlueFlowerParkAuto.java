@@ -13,6 +13,6 @@ public class BlueFlowerParkAuto extends RedFlowerParkAuto {
     @Override
     protected PoseFactory allianceBasedSetup() {
         Storage.alliance = Storage.Alliance.BLUE;
-        return PoseFactory.degrees().rotateAround(70.75,70.75,180);
+        return PoseFactory.degrees().mirrorAroundPoint(Storage.FIELD_CENTER);
     }
 }

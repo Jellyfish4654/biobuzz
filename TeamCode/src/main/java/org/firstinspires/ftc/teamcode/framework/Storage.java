@@ -8,7 +8,10 @@ public class Storage {
     public static double balls = 0;
     
     
-    public static final Pose DEFAULT_POSE = new Pose(59, 134, Math.toRadians(270));
+    public static final Pose
+            DEFAULT_POSE = new Pose(59, 134, Math.toRadians(270)),
+            FIELD_CENTER = new Pose(70.75, 70.75, 0);
+    
     public static Pose poseBackup = DEFAULT_POSE;
     
     
