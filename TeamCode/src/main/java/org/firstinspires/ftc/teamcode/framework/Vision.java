@@ -12,9 +12,15 @@ import java.util.Set;
 
 @Configurable
 public class Vision {
+    public static final int[]
+            TAGS_RED_AUDIENCE_GARDEN = {34, 35, 36, 37},
+            TAGS_RED_SCORING_FLOWER = {30, 31, 32, 33},
+            TAGS_BLUE_AUDIENCE_FLOWER = {38, 39, 40, 41},
+            TAGS_BLUE_SCORING_GARDEN = {42, 43, 44, 45};
+    
     public static int TARGET_THRESHOLD = 2;
     public static int DEFAULT_PIPELINE = 0;
-    public static int POLL_RATE_HZ = 100;
+    public static int POLL_RATE_HZ = 60;
     public static long MAX_STALE_MILLIS = 400L;
     
     private final Limelight3A limelight;
@@ -24,6 +30,7 @@ public class Vision {
         this.limelight = limelight;
         this.limelight.setPollRateHz(POLL_RATE_HZ);
         setPipeline(DEFAULT_PIPELINE);
+        start();
     }
     
     public void setPipeline(int index) {
@@ -87,10 +94,4 @@ public class Vision {
         
         return false;
     }
-    
-    public static final int[]
-            TAGS_RED_AUDIENCE_GARDEN = {34, 35, 36, 37},
-            TAGS_RED_SCORING_FLOWER = {30, 31, 32, 33},
-            TAGS_BLUE_AUDIENCE_FLOWER = {38, 39, 40, 41},
-            TAGS_BLUE_SCORING_GARDEN = {42, 43, 44, 45};
 }
