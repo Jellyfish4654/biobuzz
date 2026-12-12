@@ -20,7 +20,6 @@ import org.firstinspires.ftc.teamcode.framework.Vision;
 @Autonomous(name = "Red Garden", group = "1", preselectTeleOp = "JellyTele")
 public class RedGardenAuto extends BaseAuto {
     public static double SKIP_TO_PARK_SEC = 26;
-    public static long GARDEN_INTAKE_TIMEOUT_MS = 6000L, FLOWER_INTAKE_TIMEOUT_MS = 4000L;
     
     @Override
     protected PoseFactory allianceBasedSetup() {
@@ -54,7 +53,7 @@ public class RedGardenAuto extends BaseAuto {
         return sequential(
                 sequential(
                         follow(follower, toShootOne()),
-                        shootWhenTipped(getTags(), SKIP_TO_PARK_SEC, ()-> skipToPark = true), // TODO: make this not check vision?
+                        shoot(),
                         followAndIntake(toGarden(), GARDEN_INTAKE_TIMEOUT_MS),
                         follow(follower, toShootTwo()),
                         shootWhenTipped(getTags(), SKIP_TO_PARK_SEC, ()-> skipToPark = true),

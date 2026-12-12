@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.framework.Vision;
 @Autonomous(name = "Red Flower", group = "1", preselectTeleOp = "JellyTele")
 public class RedFlowerAuto extends BaseAuto {
     public static double SKIP_TO_PARK_SEC = 26;
-    public static long INTAKE_TIMEOUT_MS = 4000L;
     
     @Override
     protected PoseFactory allianceBasedSetup() {
@@ -58,9 +57,11 @@ public class RedFlowerAuto extends BaseAuto {
                         follow(follower, toShootOne()),
                         shootWhenTipped(getTags(), SKIP_TO_PARK_SEC, ()-> skipToPark = true),
                         instant(scorer.flowerRamp::down),
-                        followAndIntake(toFlower(), INTAKE_TIMEOUT_MS),
-                        follow(follower, toShootTwo()),
-                        instant(scorer.flowerRamp::up), // TODO: everything intaked by now?
+                        followAndIntake(toFlower(), FLOWER_INTAKE_TIMEOUT_MS),
+                        parallel( // TODO: completion is good? use this in more place?
+                                follow(follower, toShootTwo()),
+                                waitUntil(()-> follower.completion() >= 0.4).then(instant(scorer.flowerRamp::up))
+                        ),
                         shootWhenTipped(getTags(), SKIP_TO_PARK_SEC, ()-> skipToPark = true)
                 ).until(()-> skipToPark),
                 follow(follower, parkFromShoot())

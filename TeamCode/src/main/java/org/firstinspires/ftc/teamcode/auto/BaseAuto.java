@@ -17,7 +17,8 @@ import org.firstinspires.ftc.teamcode.framework.Vision;
 import org.firstinspires.ftc.teamcode.framework.scoring.Scorer;
 
 public abstract class BaseAuto extends BaseOpMode {
-    // TODO: figure out the cleanest way to do this
+    public static long GARDEN_INTAKE_TIMEOUT_MS = 6000L, FLOWER_INTAKE_TIMEOUT_MS = 4000L;
+    
     protected abstract PoseFactory allianceBasedSetup();
     protected final PoseFactory poseFactory = allianceBasedSetup();
     
@@ -72,15 +73,19 @@ public abstract class BaseAuto extends BaseOpMode {
     // ↓ -------------- ↓ -------------- ↓ REUSED COMMANDS ↓ -------------- ↓ -------------- ↓
     // TODO: consolidate more fields/constants?
     
+    protected Command shoot() {
+        return Command.build()
+                .setStart(scorer::shootStart)
+                .setDone(()-> scorer.mode() == Scorer.Mode.IDLE);
+    }
     protected Command shootWhenTipped(int[] tags, double skipRuntime, Runnable skipAction) {
         return sequential(
                 waitUntil(()-> vision.areTagsVisible(tags) || getRuntime() >= skipRuntime),
                 conditional(
                         ()-> getRuntime() >= skipRuntime,
                         instant(skipAction),
-                        instant(scorer::shootStart)
-                ),
-                waitUntil(()-> scorer.mode() == Scorer.Mode.IDLE)
+                        shoot()
+                )
         );
     }
     

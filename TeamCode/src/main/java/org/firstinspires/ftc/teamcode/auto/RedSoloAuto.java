@@ -32,6 +32,7 @@ public class RedSoloAuto extends BaseAuto {
     protected Pose startPose() { return poseFactory.of(59.0, 9.0, 90.0); }
 
     boolean shouldStop = false;
+    boolean skipToPark = false;
 
     Pose gardenPose = poseFactory.of(9,8.7,270);
     Pose gardenControlPose = poseFactory.of(21,116,0); //heading doesn't matter
@@ -53,39 +54,31 @@ public class RedSoloAuto extends BaseAuto {
     @Override
     protected Command routine() {
         return sequential(
-                instant(scorer::shootStart),
-                waitUntil(()-> scorer.mode()== Scorer.Mode.IDLE),
-                parallel(
-                        follow(follower,toFlower1()),
-                        instant(scorer.flowerRamp::toggle),
-                        Groups.loop(instant(scorer::intakeSustain))
-                ).until(()-> Storage.balls >= 4),
+                shoot(),
+                instant(scorer.flowerRamp::down),
+                followAndIntake(toFlower1(), FLOWER_INTAKE_TIMEOUT_MS),
                 follow(follower, toShootOne()),
-                conditional(
-                        ()->getRuntime() >= TIME_TO_PARK,
-                        sequential(follow(follower, parkFromShoot2()),instant(()->shouldStop=true)),
-                        instant(scorer::shootStart)
-                ),
-                waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
-                parallel(
-                        follow(follower,toFlower2()),
-                        instant(scorer.flowerRamp::toggle),
-                        Groups.loop(instant(scorer::intakeSustain))
-                ).until(()-> Storage.balls >= 4),
+                instant(scorer.flowerRamp::up),
+                shoot(),
+                instant(scorer.flowerRamp::down),
+                followAndIntake(toFlower2(), FLOWER_INTAKE_TIMEOUT_MS),
                 follow(follower,toShootTwo()),
-                conditional(
-                        ()->getRuntime() >= TIME_TO_PARK,
-                        sequential(follow(follower, parkFromShoot2()),instant(()->shouldStop=true)),
-                        instant(scorer::shootStart)
-                ),
-                waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
-                parallel(
-                        follow(follower,toGarden()),
-                        Groups.loop(instant(scorer::intakeSustain))
-                ).until(()-> Storage.balls >= 4),
+                instant(scorer.flowerRamp::up),
+                shoot(),
+                followAndIntake(toGarden(), GARDEN_INTAKE_TIMEOUT_MS),
                 follow(follower, toShootThree()),
-                waitUntil(()-> scorer.mode()==Scorer.Mode.IDLE),
+                shoot(),
                 follow(follower,parkFromShoot1())
-        ).until(()->shouldStop);
+        );
+    }
+    
+    // Removed this runtime check because it should be consistent -- I don't see the time varying enough that it matters
+    // *Except maybe for the last shot? Not sure if its more worth it to get the shot or park
+    private Command oldShootWithRuntime() {
+        return conditional(
+                ()-> getRuntime() >= TIME_TO_PARK,
+                sequential(follow(follower, parkFromShoot1()),instant(()->shouldStop=true)),
+                instant(scorer::shootStart)
+        );
     }
 }
