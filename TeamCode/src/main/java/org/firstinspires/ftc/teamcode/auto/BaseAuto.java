@@ -70,6 +70,7 @@ public abstract class BaseAuto extends BaseOpMode {
     }
     
     // ↓ -------------- ↓ -------------- ↓ REUSED COMMANDS ↓ -------------- ↓ -------------- ↓
+    // TODO: consolidate more fields/constants?
     
     protected Command shootWhenTipped(int[] tags, double skipRuntime, Runnable skipAction) {
         return sequential(
