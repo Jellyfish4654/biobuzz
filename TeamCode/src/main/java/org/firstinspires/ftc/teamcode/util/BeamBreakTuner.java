@@ -4,14 +4,18 @@ import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import org.firstinspires.ftc.teamcode.framework.scoring.BeamBreak;
+import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
 
 @Utility(name = "Beam Break Tuner", description = "Logs the state of Digital Channel \"intake_sensor\" to telemetry.")
 public class BeamBreakTuner extends OpMode {
     private DigitalChannel digitalInput;
     private BeamBreak beamBreak;
+    private Roller intake;
+    private Roller transer;
     private int amtOfBalls = 0;
     
     @Override
@@ -21,10 +25,18 @@ public class BeamBreakTuner extends OpMode {
         
         digitalInput = hardwareMap.get(DigitalChannel.class, "intake_sensor");
         beamBreak = new BeamBreak(digitalInput);
+
+        intake = new Roller(hardwareMap.get(DcMotor.class, "intake"), DcMotor.Direction.FORWARD, ()-> Roller.INTAKE_POWER, ()-> Roller.INTAKE_POWER);
+        transer = new Roller(hardwareMap.get(DcMotor.class, "transfer"), DcMotor.Direction.REVERSE, ()-> Roller.TRANSFER_POWER_LOW, ()-> Roller.TRANSFER_POWER_HIGH);
+
+
     }
     
     @Override
     public void loop() {
+
+        intake.onHigh();
+        transer.onHigh();
         beamBreak.update();
         telemetry.addData("Raw State", digitalInput.getState() ? -1 : -2);
         telemetry.addData("Debounce Blocked", beamBreak.isBroken() ? -4 : -3);
