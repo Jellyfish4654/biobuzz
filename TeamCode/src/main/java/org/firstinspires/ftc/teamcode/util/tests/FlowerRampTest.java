@@ -6,19 +6,15 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.framework.scoring.ServoArm;
 
-@OnBotTestInfo(manualPassFail = true, testSetName = "servoTests")
+@OnBotTestInfo(testSetName = "servoTests")
 public class FlowerRampTest extends OnBotTest {
     @Override
     public void run() {
         ServoArm b = new ServoArm(hardwareMap.get(Servo.class,"flower_ramp"), Servo.Direction.FORWARD, () -> ServoArm.FLOWER_POS_UP, () -> ServoArm.FLOWER_POS_DOWN);
         acceptManualApproval();
-        while(!Thread.interrupted() && !done){
+        while(testIsRunning()){
             b.toggle();
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                break;
-            }
+            sleep(500);
         }
         telemetry.addData("Flower Ramp: ",b.isDown() ? "Down" : "Up");
         telemetry.update();

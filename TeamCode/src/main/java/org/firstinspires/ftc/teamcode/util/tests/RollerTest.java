@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
 
-@OnBotTestInfo(manualPassFail = true, testSetName = "motorTests")
+@OnBotTestInfo(testSetName = "motorTests")
 public class RollerTest extends OnBotTest {
     DcMotor motorIntake;
     DcMotor motorTransfer;
