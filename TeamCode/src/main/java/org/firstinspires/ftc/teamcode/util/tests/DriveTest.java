@@ -21,16 +21,25 @@ public class DriveTest extends OnBotTest {
     int inches = 5;
     int timeOutMS = 5000;
     boolean timeouted = false;
+
+    Follower follower;
+    Pose pose1;
+    Pose pose2;
+    Pose pose3;
+    Pose pose4;
+    Pose pose5;
+    Command c;
+
     @Override
-    public void run() {
-        Follower follower = Constants.createFollower(hardwareMap);
+    public void preRun() {
+        follower = Constants.createFollower(hardwareMap);
         follower.setPose(new Pose(0,0,0));
-        Pose pose1 = new Pose(0,0, 45);
-        Pose pose2 = new Pose(0,inches, 135);
-        Pose pose3 = new Pose(inches,inches, 225);
-        Pose pose4 = new Pose(inches,0, 315);
-        Pose pose5 = new Pose(0,0, 0);
-        Command c = Groups.race(
+        pose1 = new Pose(0,0, 45);
+        pose2 = new Pose(0,inches, 135);
+        pose3 = new Pose(inches,inches, 225);
+        pose4 = new Pose(inches,0, 315);
+        pose5 = new Pose(0,0, 0);
+        c = Groups.race(
                 Groups.sequential(
                         hold(follower,pose1),
                         instant(()->telemetry.setProgress(12)),
@@ -46,21 +55,23 @@ public class DriveTest extends OnBotTest {
                 ),
                 Groups.sequential(
                         waitMs(timeOutMS),
-                        instant(()->{timeouted = true;})
+                        instant(()-> timeouted = true)
                 )
         );
         Scheduler.schedule(c);
-        while(Scheduler.isRunning(c)){
-            Scheduler.execute();
-            telemetry.addData("X: ",follower.pose().x());
-            telemetry.addData("Y: ",follower.pose().y());
-            telemetry.addData("Heading: ",follower.pose().heading());
-            telemetry.update();
-            follower.update();
-        }
+    }
+
+    @Override
+    public void loop() {
+        Scheduler.execute();
+        telemetry.addData("X: ",follower.pose().x());
+        telemetry.addData("Y: ",follower.pose().y());
+        telemetry.addData("Heading: ",follower.pose().heading());
+        telemetry.update();
+        follower.update();
         if(timeouted){
             failTest();
-        }else{
+        }else if(!Scheduler.isRunning(c)){
             passTest();
         }
     }

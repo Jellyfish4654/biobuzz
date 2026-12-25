@@ -10,21 +10,25 @@ import org.firstinspires.ftc.teamcode.framework.scoring.Roller;
 public class RollerTest extends OnBotTest {
     DcMotor motorIntake;
     DcMotor motorTransfer;
+    Roller rollerIntake;
+    Roller rollerTransfer;
     @Override
-    public void run() {
+    public void preRun() {
         motorIntake = hardwareMap.get(DcMotor.class, "intake");
         motorTransfer = hardwareMap.get(DcMotor.class, "transfer");
-        Roller rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER, () -> Roller.INTAKE_POWER);
-        Roller rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.FORWARD, () -> Roller.TRANSFER_POWER_LOW, () -> Roller.TRANSFER_POWER_HIGH);
-
-        rollerIntake.onHigh();
-        rollerTransfer.onHigh();
-
-        waitForManualApproval();
+        rollerIntake = new Roller(motorIntake, DcMotor.Direction.FORWARD, () -> Roller.INTAKE_POWER, () -> Roller.INTAKE_POWER);
+        rollerTransfer = new Roller(motorTransfer, DcMotor.Direction.FORWARD, () -> Roller.TRANSFER_POWER_LOW, () -> Roller.TRANSFER_POWER_HIGH);
+        acceptManualApproval();
     }
 
     @Override
-    public void postRun(int runIndex) {
+    public void loop() {
+        rollerIntake.onHigh();
+        rollerTransfer.onHigh();
+    }
+
+    @Override
+    public void postRun() {
         motorIntake.setPower(0);
         motorTransfer.setPower(0);
     }

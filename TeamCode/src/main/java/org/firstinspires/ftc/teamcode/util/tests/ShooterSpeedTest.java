@@ -33,10 +33,11 @@ public class ShooterSpeedTest extends OnBotTest {
     public static double pollen_kV = 0;
     public static double pollen_kP = 0;
     public static double pollen_targetVel = 1866;
-    @Override
-    public void run() {
+    long startTime;
 
-        long startTime = System.currentTimeMillis();
+    @Override
+    public void preRun() {
+        startTime = System.currentTimeMillis();
         LynxModule controlHub = hardwareMap.get(LynxModule.class, "Control Hub");
         DoubleSupplier voltage = ()-> controlHub.getInputVoltage(VoltageUnit.VOLTS);
 
@@ -49,19 +50,22 @@ public class ShooterSpeedTest extends OnBotTest {
                 Controller.proportionalFeedforward(() -> pollen_kV * (12.0 / voltage.getAsDouble())),
                 Controller.proportional(() -> pollen_kP)
         );
-        while(System.currentTimeMillis()-startTime < 5000){
-            on(nectarMotor,nectarVelocityController,()->cachedNectarPower,(double z)->{cachedNectarPower=z;});
-            on(pollenMotor,pollenVelocityController,()->cachedPollenPower,(double z)->{cachedPollenPower=z;});
-            telemetry.addData("nectar vel:",nectarMotor.getVelocity());
-            telemetry.addData("pollen vel:",pollenMotor.getVelocity());
-            telemetry.update();
+    }
 
-            if(Math.abs(nectarMotor.getVelocity()-nectar_targetVel) < 50 && Math.abs(pollenMotor.getVelocity()-pollen_targetVel) < 50){
-                passTest();
-                return;
-            }
+    @Override
+    public void loop() {
+        on(nectarMotor,nectarVelocityController,()->cachedNectarPower,(double z)->{cachedNectarPower=z;});
+        on(pollenMotor,pollenVelocityController,()->cachedPollenPower,(double z)->{cachedPollenPower=z;});
+        telemetry.addData("nectar vel:",nectarMotor.getVelocity());
+        telemetry.addData("pollen vel:",pollenMotor.getVelocity());
+        telemetry.update();
+
+        if(Math.abs(nectarMotor.getVelocity()-nectar_targetVel) < 50 && Math.abs(pollenMotor.getVelocity()-pollen_targetVel) < 50){
+            passTest();
         }
-        failTest();
+        if(System.currentTimeMillis()-startTime >= 5000){
+            failTest();
+        }
     }
 
     private void ensureMotorPower(double desired, DcMotorEx motor, DoubleSupplier cachedMotorPowerSupplier, DoubleConsumer cachedMotorPowerSetter) {
@@ -78,7 +82,7 @@ public class ShooterSpeedTest extends OnBotTest {
 
 
     @Override
-    public void postRun(int runIndex) {
+    public void postRun() {
         nectarMotor.setPower(0);
         pollenMotor.setPower(0);
     }

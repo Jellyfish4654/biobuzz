@@ -9,27 +9,29 @@ import org.firstinspires.ftc.teamcode.framework.Vision;
 @OnBotTestInfo(testSetName = "sensorTests")
 public class VisionTest extends OnBotTest {
     Vision v;
+    long start;
     @Override
-    public void run() {
-        long start = System.currentTimeMillis();
-        v  = new Vision(hardwareMap.get(Limelight3A.class,"limelight"));
+    public void preRun() {
+        start = System.currentTimeMillis();
+        v = new Vision(hardwareMap.get(Limelight3A.class,"limelight"));
         v.setPipeline(0);
         v.start();
-
-        while(System.currentTimeMillis() - start < 100000){
-            //red flower tags
-            if(v.areTagsVisible(new int[]{30, 31, 32, 33})){
-                passTest();
-                return;
-            }
-        }
-
-
-        failTest();
     }
 
     @Override
-    public void postRun(int runIndex) {
+    public void loop() {
+        //red flower tags
+        if(v.areTagsVisible(new int[]{30, 31, 32, 33})){
+            passTest();
+            return;
+        }
+        if(System.currentTimeMillis() - start >= 100000){
+            failTest();
+        }
+    }
+
+    @Override
+    public void postRun() {
         v.stop();
     }
 }
